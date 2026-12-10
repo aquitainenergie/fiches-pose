@@ -289,7 +289,7 @@ const PV={type:'pv',name:'PV',title:'Fiche de pose photovoltaïque',color:'#3d8b
  sections:[
  {id:'dossier',n:'',title:'Dossier',cls:'pvc',fields:[
   T('commercial','Commercial'),T('devis','N° devis',{w:'h k'}),D('date_visite','Date de visite',{w:'h k'}),D('date_pose','Pose prévue le',{w:'h k'}),
-  R('projet','Type de projet',['Autoconsommation avec vente du surplus','Vente totale (toute la production injectée)']),
+  R('projet','Type de projet',['Autoconsommation avec stockage virtuel (Urban Solar)','Vente totale (toute la production injectée)']),
   R('batterie','Batterie',['Oui','Non']),N('bat_cap','Capacité batterie','kWh',{show:d=>d.batterie==='Oui'}),
   N('puissance','Puissance totale','kWc',{hint:'Calculée automatiquement si le matériel (section 6) est rempli'}),
   CALC('p_calc','Puissance d’après le matériel',d=>{const u=num(d.pan_wc),n=num(d.pan_nb);if(!u||!n)return null;return{v:`${fr(u*n/1000,2)} kWc`,m:`${n} panneaux × ${u} Wc`}}),
@@ -307,7 +307,7 @@ const PV={type:'pv',name:'PV',title:'Fiche de pose photovoltaïque',color:'#3d8b
  {id:'demarches',n:3,title:'Démarches & organisation',fields:[
   R('dp','Déclaration préalable (DP)',['À déposer','Déposée','Accordée']),D('dp_date','DP déposée le',{show:d=>d.dp==='Déposée'||d.dp==='Accordée'}),
   R('protege','Secteur protégé (ABF, PLU)',['Non','Oui']),T('protege_det','Précisions secteur protégé',{w:'f',show:d=>d.protege==='Oui'}),
-  C('raccord','Raccordement / Consuel',['Demande Enedis','Consuel à prévoir']),
+  C('raccord','Raccordement / Consuel',['Raccordement via Urban Solar','Consuel à prévoir']),
   R('present','Client présent le jour J',['Oui','Non']),T('contact','Contact sur place')]},
  {id:'toiture',n:4,title:'Toiture',fields:[
   R('couverture','Couverture',['Tuiles canal','Tuiles mécaniques','Ardoise','Bac acier','Fibrociment','Toit plat']),
@@ -424,7 +424,7 @@ async function home(){
  if(cur){clearTimeout(saveT);await dbPut(cur)}
  cur=null;reg=[];setAcc(ONLY?SCHEMAS[ONLY].color:'#0a7fb3',ONLY?SCHEMAS[ONLY].color2:'#06506f');
  list=(await dbAll()).sort((a,b)=>b.updated-a.updated).filter(o=>!ONLY||o.type===ONLY);
- const nb=t=>h('button',{class:'new '+t,onclick:()=>create(t)},h('small',{},'Nouvelle fiche'),h('strong',{},t==='pac'?'Pompe à chaleur':'Photovoltaïque'),h('span',{},t==='pac'?'Pack RO air/eau · Pack RR air/air · ballon thermo':'Autoconsommation · vente totale · batterie'));
+ const nb=t=>h('button',{class:'new '+t,onclick:()=>create(t)},h('small',{},'Nouvelle fiche'),h('strong',{},t==='pac'?'Pompe à chaleur':'Photovoltaïque'),h('span',{},t==='pac'?'Pack RO air/eau · Pack RR air/air · ballon thermo':'Stockage virtuel Urban Solar · vente totale · batterie'));
  root.replaceChildren(
   h('header',{class:'hhead'},logo('hl'),h('div',{class:'tx'},h('h1',{},ONLY?`Fiches de pose ${SCHEMAS[ONLY].name}`:'Fiches de pose'),h('small',{},'Visite technique · commerciaux'))),
   h('div',{class:'home'},
@@ -446,7 +446,7 @@ async function reglages(){
  saveSettings();toast('Réglages enregistrés');
 }
 async function importer(e){const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(!o||!SCHEMAS[o.type]||!o.d)throw 0;o.id=uid();o.updated=Date.now();await dbPut(o);toast('Fiche importée');home()}catch(err){toast('Fichier non reconnu')}}
-async function create(t){const o={id:uid(),type:t,created:Date.now(),updated:Date.now(),d:{commercial:settings.commercial||'',date_visite:today()}};await dbPut(o);open(o)}
+async function create(t){const o={id:uid(),type:t,created:Date.now(),updated:Date.now(),d:{commercial:settings.commercial||'',date_visite:today(),...(t==='pv'?{projet:'Autoconsommation avec stockage virtuel (Urban Solar)'}:{})}};await dbPut(o);open(o)}
 
 /* ============ Formulaire ============ */
 function open(o){
