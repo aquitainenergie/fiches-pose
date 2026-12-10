@@ -119,6 +119,7 @@ textarea:focus{border-color:var(--acc);outline:0}
 .modal>div{background:var(--card);border-radius:14px;padding:18px;max-width:420px;width:100%}
 .modal p{margin:0 0 12px}.modal .inp{margin-bottom:12px}.modal .acts{display:flex;gap:8px;justify-content:flex-end}
 .acts.wrap{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.acts.wrap .btn{text-decoration:none}
+.lay{width:100%;height:auto;display:block;border-radius:8px;border:1px solid var(--line)}.lay1{margin-bottom:12px}.lays>.hint{margin-bottom:8px}
 .mask{width:100%;height:auto;display:block;margin-top:10px;border-radius:8px;background:#fff}.pmask svg{width:100%;height:auto}
 .shade .info,.shade>.hint{margin-bottom:8px}.row .wide{grid-column:1/-1}
 .vis video{width:100%;max-height:46vh;object-fit:cover;border-radius:10px;background:#000;display:block}.vbox{position:relative;margin-bottom:10px}.cross{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #000}.cross::after{content:'';position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;background:#f33;border-radius:50%}
@@ -179,6 +180,7 @@ const SG=(k,l)=>({t:'sign',k,l});
 const CALC=(k,l,f)=>({t:'calc',k,l,f});
 const PK=(k,l,items,o={})=>({t:'pick',k,l,items,...o});
 const SH=(k,l,o={})=>({t:'shade',k,l,...o});
+const LY=(k,l)=>({t:'layout',k,l});
 const INFO=html=>({t:'info',html});
 const num=v=>{const n=parseFloat(String(v??'').replace(/\s/g,'').replace(',','.'));return isNaN(n)?null:n};
 const has=(d,k,v)=>Array.isArray(d[k])&&d[k].includes(v);
@@ -218,7 +220,7 @@ const AIKO=[
  {g:'Neostar 2S 60 — 60 cellules, Full Black, mono-verre',n:'Neostar 2S 60',code:'MAH60Mb',w:[500,505,510,515],dim:'1954 × 1134 mm'},
  {g:'Neostar 3S+ 60 — 60 cellules, Full Black, double verre',n:'Neostar 3S+ 60',code:'MCE60Db',w:[515,520,525,530,535,540],dim:'1954 × 1134 mm'},
  {g:'Neostar 3P+ 60 — 60 cellules, double verre',n:'Neostar 3P+ 60',code:'MCE60Dw',w:[530,535,540,545,550],dim:'1954 × 1134 mm'}];
-const panItems=()=>AIKO.flatMap(a=>a.w.map(w=>({g:'AIKO '+a.g,v:`AIKO ${a.n} ${w} Wc (AIKO-A${w}-${a.code})`,set:{pan_modele:`AIKO ${a.n} ${w} Wc — AIKO-A${w}-${a.code}`,pan_wc:String(w),pan_dim:a.dim}})));
+const panItems=()=>AIKO.flatMap(a=>a.w.map(w=>({g:'AIKO '+a.g,v:`AIKO ${a.n} ${w} Wc (AIKO-A${w}-${a.code})`,set:{pan_modele:`AIKO ${a.n} ${w} Wc — AIKO-A${w}-${a.code}`,pan_wc:String(w),pan_dim:a.dim,pan_aspect:/Full Black/.test(a.g)?'Full Black (entièrement noir)':'Noir, fines lignes blanches'}})));
 /* Micro-onduleurs APsystems : n = panneaux par micro-onduleur, va = puissance de sortie max */
 const APS=[{m:'DS3-L',ph:'Mono',n:2,va:730},{m:'DS3',ph:'Mono',n:2,va:880},{m:'DS3-H',ph:'Mono',n:2,va:960},{m:'DS3D',ph:'Mono',n:4,va:null},{m:'QT2',ph:'Tri',n:4,va:2000}];
 const ondItems=()=>APS.map(a=>({g:'APsystems — micro-onduleurs',v:`APsystems ${a.m}`,set:{ond_modele:`APsystems ${a.m} (${a.ph==='Tri'?'triphasé':'monophasé'}, ${a.n} panneaux${a.va?', '+a.va+' VA':''})`,conversion:['Micro-onduleurs']}}));
@@ -228,6 +230,61 @@ function microCheck(d){const a=APS.find(x=>'APsystems '+x.m===d.ond_cat);if(!a)r
  if(a.va&&wc){const r=wc*a.n/a.va;m.push(`ratio ${fr(r,2)}`);if(r>1.2){cls='warn';m.push('au-delà de 1,2 : prendre un modèle plus puissant')}}
  if(d.alim&&(d.alim==='Triphasé')!==(a.ph==='Tri')){cls='warn';m.push(`compteur ${d.alim.toLowerCase()} / micro-onduleur ${a.ph==='Tri'?'triphasé':'monophasé'}`)}
  return{v,m:m.join(' · '),cls}}
+
+/* ============ Calepinage : implantation des panneaux sur chaque pan ============ */
+const TUILE={'Rouge / terre cuite':'#b8573e','Brune':'#7a4a32','Grise / ardoise':'#5d6670','Noire':'#33383d'};
+function panDims(d){const m=/(\d{3,4})\s*[×x]\s*(\d{3,4})/.exec(d.pan_dim||'');return m?{L:+m[1]/1000,l:+m[2]/1000,def:false}:{L:1.762,l:1.134,def:true}}
+function calep(d,p){
+ const E=num(p.egout),R=num(p.rampant);if(!E||!R)return null;
+ const pd=panDims(d),pay=p.sens==='Paysage',w=pay?pd.L:pd.l,hh=pay?pd.l:pd.L,g=0.02;
+ const mr=num(d.marge_rive)??0.3,mf=num(d.marge_faitage)??0.3,me=num(d.marge_egout)??0.3;
+ const cMax=Math.max(0,Math.floor((E-2*mr+g)/(w+g))),rMax=Math.max(0,Math.floor((R-mf-me+g)/(hh+g)));
+ const cap=cMax*rMax,n=num(p.nb)??cap;
+ const fit=Math.min(n,cap),rows=cMax?Math.ceil(fit/cMax):0;
+ const per=[];for(let i=0;i<rows;i++)per.push(Math.floor(fit/rows)+(i<fit%rows?1:0));
+ const bh=rows?rows*hh+(rows-1)*g:0;
+ const y0=p.pos==='Bas (côté égout)'?R-me-bh:p.pos==='Centré'?(R-bh)/2:mf;
+ const rects=[];per.forEach((c,i)=>{const rw=c*w+(c-1)*g,x0=(E-rw)/2;for(let j=0;j<c;j++)rects.push({x:x0+j*(w+g),y:y0+i*(hh+g),w,h:hh})});
+ const bw=per.length?Math.max(...per)*w+(Math.max(...per)-1)*g:0;
+ return{cMax,E,R,w,hh,rects,per,n,cap,fit,over:n>cap,bw,bh,y0,mr,mf,me,pd,surf:fit*pd.L*pd.l}}
+function layoutSVG(d,p,name){
+ const c=calep(d,p);if(!c)return'';const W=640,pad=46,pr=120,pt0=54,sc=Math.min((W-pad-pr)/c.E,330/c.R),Hh=c.R*sc+pt0+56;
+ const X=v=>pad+v*sc,Y=v=>pt0+v*sc,col=TUILE[d.tuile_couleur]||TUILE['Rouge / terre cuite'];
+ let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${Hh.toFixed(0)}" class="lay" font-family="Inter,Arial,sans-serif" font-size="12"><rect width="${W}" height="${Hh.toFixed(0)}" fill="#fff"/>`;
+ s+=`<rect x="${X(0)}" y="${Y(0)}" width="${(c.E*sc).toFixed(1)}" height="${(c.R*sc).toFixed(1)}" fill="${col}"/>`;
+ for(let y=0.35;y<c.R;y+=0.35)s+=`<line x1="${X(0)}" x2="${X(c.E).toFixed(1)}" y1="${Y(y).toFixed(1)}" y2="${Y(y).toFixed(1)}" stroke="#000" stroke-opacity=".12"/>`;
+ s+=`<line x1="${X(0)}" x2="${X(c.E).toFixed(1)}" y1="${Y(0)}" y2="${Y(0)}" stroke="#222" stroke-width="3"/><text x="${X(c.E/2)}" y="${Y(0)-8}" text-anchor="middle" font-weight="600">Faîtage</text>`;
+ s+=`<text x="${X(c.E/2)}" y="${(Y(c.R)+16).toFixed(1)}" text-anchor="middle" font-weight="600">Égout — ${fr(c.E,2)} m</text>`;
+ s+=`<text transform="translate(${X(0)-10},${Y(c.R/2)}) rotate(-90)" text-anchor="middle">Rampant ${fr(c.R,2)} m</text>`;
+ for(const r of c.rects)s+=`<rect x="${X(r.x).toFixed(1)}" y="${Y(r.y).toFixed(1)}" width="${(r.w*sc).toFixed(1)}" height="${(r.h*sc).toFixed(1)}" fill="#18243f" stroke="#a9b8cc" stroke-width="1.2"/><line x1="${X(r.x).toFixed(1)}" x2="${X(r.x+r.w).toFixed(1)}" y1="${Y(r.y+r.h/2).toFixed(1)}" y2="${Y(r.y+r.h/2).toFixed(1)}" stroke="#a9b8cc" stroke-opacity=".35"/>`;
+ if(c.rects.length){const x0=(c.E-c.bw)/2;s+=`<rect x="${X(x0).toFixed(1)}" y="${Y(c.y0).toFixed(1)}" width="${(c.bw*sc).toFixed(1)}" height="${(c.bh*sc).toFixed(1)}" fill="none" stroke="#e33" stroke-dasharray="5 3"/>`;
+  s+=`<text x="${X(c.E)+6}" y="${Y(c.y0)+12}" font-size="11" fill="#333">${fr(c.y0,2)} m du faîtage</text><text x="${X(c.E)+6}" y="${Y(c.y0+c.bh)}" font-size="11" fill="#333">${fr(c.R-c.y0-c.bh,2)} m de l’égout</text>`;
+  s+=`<text x="${X(c.E/2)}" y="${(Y(c.R)+32).toFixed(1)}" text-anchor="middle" font-size="11" fill="#333">Champ ${fr(c.bw,2)} × ${fr(c.bh,2)} m · ${fr(x0,2)} m des rives</text>`}
+ s+=`<text x="${pad}" y="22" font-weight="700" font-size="14">${esc(name)} — ${esc(p.or||'')}${p.pente?' · '+esc(p.pente)+'°':''} — ${c.fit} module${c.fit>1?'s':''} ${p.sens==='Paysage'?'paysage':'portrait'}${c.per.length?' ('+c.per.join(' + ')+')':''}</text>`;
+ return s+`</svg>`}
+function svgToPng(svg,name){const img=new Image();img.onload=()=>{const k=2,cv=document.createElement('canvas');cv.width=img.width*k;cv.height=img.height*k;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(img,0,0,cv.width,cv.height);const a=h('a',{href:cv.toDataURL('image/png'),download:name});document.body.append(a);a.click();a.remove()};img.onerror=()=>toast('Image impossible ici');img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
+function renderLayout(f,d,ch){
+ const box=h('div',{class:'f lays'});const names=['Pan A','Pan B','Pan C'];let sig='';
+ const draw=()=>{const ps=d.pans||[];const k=JSON.stringify([ps,d.pan_dim,d.tuile_couleur,d.marge_rive,d.marge_faitage,d.marge_egout,d.pan_nb]);if(k===sig)return;sig=k;
+  const out=[];let tot=0,any=false;
+  ps.forEach((p,i)=>{const c=calep(d,p);if(!c)return;any=true;tot+=c.fit;const svg=layoutSVG(d,p,names[i]);
+   out.push(h('div',{class:'lay1'},h('div',{html:svg}),
+    c.over?h('div',{class:'calc warn'},h('b',{},`${c.n} modules ne rentrent pas`),h('div',{},`Maximum ${c.cap} en ${p.sens==='Paysage'?'paysage':'portrait'} sur ce pan (${c.cMax} par rangée). Essayer l’autre sens ou un autre pan.`)):null,
+    h('div',{class:'acts wrap'},h('button',{type:'button',class:'btn',onclick:()=>svgToPng(layoutSVG(d,p,names[i]),`Implantation ${names[i]} ${d.nom||''}.png`.trim())},'Télécharger l’image'))))});
+  const pd=panDims(d),np=num(d.pan_nb);
+  out.unshift(h('div',{class:'hint'},`Panneau ${fr(pd.L,3)} × ${fr(pd.l,3)} m${pd.def?' (format par défaut : choisir le panneau en section 6)':''} · marges ${fr(num(d.marge_rive)??.3,2)} m aux rives, ${fr(num(d.marge_faitage)??.3,2)} m au faîtage, ${fr(num(d.marge_egout)??.3,2)} m à l’égout.`));
+  if(any&&np&&tot!==np)out.push(h('div',{class:'calc warn'},h('b',{},`${tot} modules implantés pour ${np} prévus`),h('div',{},'Ajuster le nombre par pan dans le tableau.')));
+  if(!any)out.push(h('div',{class:'calc'},'Saisir la longueur à l’égout et la longueur du rampant d’au moins un pan pour dessiner l’implantation.'));
+  box.replaceChildren(...out)};
+ draw();reg.push({calc:draw});return box}
+function dpExport(o){const d=o.d,pd=panDims(d),cs=(d.pans||[]).map((p,i)=>({pan:['A','B','C'][i],...p,calepinage:(()=>{const c=calep(d,p);return c&&{rangees:c.per,modules:c.fit,champ_m:[+c.bw.toFixed(2),+c.bh.toFixed(2)],dist_faitage_m:+c.y0.toFixed(2),dist_egout_m:+(c.R-c.y0-c.bh).toFixed(2),dist_rives_m:+((c.E-c.bw)/2).toFixed(2)}})()})).filter(p=>p.calepinage);
+ const sh=shadeCalc(d);
+ return{source:'Fiche de pose PV — Aquitaine Énergie',exporte_le:today(),devis:d.devis||'',
+  declarant:{nom:d.nom||'',naissance:d.dec_naissance||'',lieu_naissance:d.dec_lieu||'',adresse:d.dec_habite==='Non'?d.dec_adresse||'':[d.adresse,d.cp,d.commune].filter(Boolean).join(' '),telephone:d.tel||'',email:d.email||''},
+  terrain:{adresse:d.adresse||'',cp:d.cp||'',commune:d.commune||'',section:d.cad_section||'',parcelle:d.cad_num||'',superficie_m2:d.cad_surf||'',lat:d.lat||'',lon:d.lon||''},
+  batiment:{usage:d.residence||'',couverture:d.couverture||'',couleur:d.tuile_couleur||'',pente:d.pente||'',orientation:d.orientation||'',hauteur_egout_m:d.h_egout||'',hauteur_faitage_m:d.h_faitage||'',visible_rue:d.visible||'',secteur_protege:d.protege||'',precision_protege:d.protege_det||''},
+  installation:{projet:d.projet||'',panneaux:d.pan_modele||'',wc:d.pan_wc||'',nombre:d.pan_nb||String(cs.reduce((a,p)=>a+p.calepinage.modules,0)||''),dimensions:d.pan_dim||'',aspect:d.pan_aspect||'',surface_capteurs_m2:+((num(d.pan_nb)||cs.reduce((a,p)=>a+p.calepinage.modules,0))*pd.L*pd.l).toFixed(2),micro_onduleurs:d.ond_modele||'',pose:d.pose||'',fixation:d.fixation||'',pans:cs},
+  ombrage:{perte_pct:sh.obs.length?+sh.loss.toFixed(1):0,obstacles:d.masques||[]}}}
 
 /* ============ Ombrage ============ */
 const rad=Math.PI/180;
@@ -429,11 +486,21 @@ const PV={type:'pv',name:'PV',title:'Fiche de pose photovoltaïque',color:'#3d8b
   R('protege','Secteur protégé (ABF, PLU)',['Non','Oui']),T('protege_det','Précisions secteur protégé',{w:'f',show:d=>d.protege==='Oui'}),
   C('raccord','Raccordement / Consuel',['Raccordement via Urban Solar','Consuel à prévoir']),
   R('present','Client présent le jour J',['Oui','Non']),T('contact','Contact sur place')]},
+ {id:'dpinfo',n:'DP',title:'Infos pour la déclaration préalable',fields:[
+  INFO('Ce qu’il faut pour monter la DP (cerfa 16702 et plans). La parcelle figure sur l’avis de taxe foncière ou sur cadastre.gouv.fr. Le bouton <b>Export DP</b> en bas de page regroupe tout dans un fichier.'),
+  D('dec_naissance','Date de naissance du déclarant',{w:'h k'}),T('dec_lieu','Lieu de naissance (commune, dépt)',{w:'h k'}),
+  R('dec_habite','Le déclarant habite à l’adresse du chantier',['Oui','Non']),T('dec_adresse','Adresse du déclarant',{w:'f',show:d=>d.dec_habite==='Non'}),
+  T('cad_section','Section cadastrale',{w:'t k'}),T('cad_num','N° de parcelle',{w:'t k'}),N('cad_surf','Superficie du terrain','m²',{w:'t k'}),
+  R('residence','Usage du bâtiment',['Résidence principale','Résidence secondaire','Annexe / garage']),
+  R('visible','Toiture visible depuis la rue',['Oui','En partie','Non']),
+  T('fixation','Système de fixation',{list:['K2 Systems']}),
+  INFO('Photos pour la DP (section Photos) : une <b>de près, face au pan</b> qui reçoit les panneaux, et une <b>de loin, depuis la rue</b>.')]},
  {id:'toiture',n:4,title:'Toiture',fields:[
   R('couverture','Couverture',['Tuiles canal','Tuiles mécaniques','Ardoise','Bac acier','Fibrociment','Toit plat']),
+  R('tuile_couleur','Couleur de la couverture',['Rouge / terre cuite','Brune','Grise / ardoise','Noire']),
   T('tuiles','Tuiles : marque / modèle'),R('stock','Stock de tuiles chez le client',['Oui','Non']),N('stock_qte','Quantité','',{show:d=>d.stock==='Oui'}),
   R('orientation','Orientation',['Sud','Sud-Est','Sud-Ouest','Est','Ouest','Est / Ouest']),
-  N('pente','Pente','°',{w:'t k'}),N('surf_dispo','Surface dispo.','m²',{w:'t k'}),N('h_egout','Hauteur égout','m',{w:'t k'}),
+  N('pente','Pente','°',{w:'t k'}),N('surf_dispo','Surface dispo.','m²',{w:'t k'}),N('h_egout','Hauteur égout','m',{w:'t k'}),N('h_faitage','Hauteur faîtage','m',{w:'t k'}),
   R('support','Support',['Maison','Garage / annexe','Carport','Au sol']),
   C('charpente','Charpente & état de la toiture',['Traditionnelle','Fermettes','Bon état','À vérifier']),
   C('ombrages','Ombrages',['Aucun','Arbres','Cheminée','Bâtiment voisin','Antenne / velux']),
@@ -448,7 +515,7 @@ const PV={type:'pv',name:'PV',title:'Fiche de pose photovoltaïque',color:'#3d8b
   C('tableau','Tableau / terre',['Place libre','Conforme','À vérifier','Mise aux normes'])]},
  {id:'materiel',n:6,title:'Matériel',cls:'pvc',fields:[
   PK('pan_cat','Panneaux AIKO',panItems,{hint:'Références AIKO-A{puissance}-{modèle} : à confirmer avec les tarifs du fournisseur'}),
-  T('pan_modele','Panneaux — marque / modèle',{w:'f',list:['AIKO','Jinko']}),N('pan_wc','Puissance unitaire','Wc',{w:'t k'}),N('pan_nb','Nombre de panneaux','',{w:'t k'}),T('pan_dim','Dimensions panneau',{w:'t k'}),
+  T('pan_modele','Panneaux — marque / modèle',{w:'f',list:['AIKO','Jinko']}),N('pan_wc','Puissance unitaire','Wc',{w:'t k'}),N('pan_nb','Nombre de panneaux','',{w:'t k'}),T('pan_dim','Dimensions panneau',{w:'t k'}),T('pan_aspect','Aspect des panneaux',{w:'h'}),
   C('conversion','Conversion',['Onduleur central','Micro-onduleurs','Optimiseurs']),
   PK('ond_cat','Micro-onduleurs APsystems',ondItems),CALC('ond_calc','Micro-onduleurs',microCheck),
   T('ond_modele','Onduleur — marque / modèle',{w:'f',list:['APsystems']}),
@@ -456,12 +523,14 @@ const PV={type:'pv',name:'PV',title:'Fiche de pose photovoltaïque',color:'#3d8b
   R('pose','Mode de pose',['Surimposition','Intégration (GSE…)','Bac acier','Lestage']),
   C('options','Options',['Borne VE','Routeur ECS','Suivi / monitoring'])]},
  {id:'implant',n:7,title:'Implantation & câblage',fields:[
-  TB('pans','Pans de toiture',[{k:'or',l:'Orientation'},{k:'pente',l:'Pente',u:'°',num:1},{k:'nb',l:'Nb panneaux',num:1},{k:'sens',l:'Sens',o:['Portrait','Paysage']}],['Pan A','Pan B','Pan C']),
+  TB('pans','Pans de toiture',[{k:'or',l:'Orientation'},{k:'pente',l:'Pente',u:'°',num:1},{k:'egout',l:'Longueur à l’égout',u:'m',num:1},{k:'rampant',l:'Longueur du rampant',u:'m',num:1},{k:'nb',l:'Nb panneaux',num:1},{k:'sens',l:'Sens',o:['Portrait','Paysage']},{k:'pos',l:'Position',o:['Haut (côté faîtage)','Centré','Bas (côté égout)']}],['Pan A','Pan B','Pan C']),
+  N('marge_rive','Marge aux rives','m',{w:'t k',hint:'0,30 par défaut'}),N('marge_faitage','Marge au faîtage','m',{w:'t k',hint:'0,30 par défaut'}),N('marge_egout','Marge à l’égout','m',{w:'t k',hint:'0,30 par défaut'}),
+  LY('calep','Implantation des panneaux'),
   C('cables','Passage des câbles',['Par les combles','Gaine extérieure','Goulotte','Tranchée']),
   N('l_dc','Longueur câble DC','m',{w:'h k'}),N('l_ac','Longueur câble AC','m',{w:'h k'}),
   R('terre_struct','Mise à la terre des structures',['Prévue','À vérifier'])]},
  {id:'photos',n:'📷',title:'Photos',fields:[
-  PH('photos','Photos',['Toiture — vue d’ensemble','Tuile / couverture en gros plan','Charpente / combles','Tableau électrique','Compteur','Emplacement onduleur / batterie','Autres photos'])]},
+  PH('photos','Photos',['DP — photo proche (face au pan)','DP — photo lointaine (depuis la rue)','Toiture — vue d’ensemble','Tuile / couverture en gros plan','Charpente / combles','Tableau électrique','Compteur','Emplacement onduleur / batterie','Autres photos'])]},
  {id:'croquis',n:8,title:'Croquis toiture & calepinage',fields:[
   T('echelle','1 carreau =',{unit:'m',w:'t k'}),
   SK('croquis','Croquis','Indiquer : pans (A, B, C) et cotes, faîtage / égout, disposition des panneaux, obstacles (cheminée, velux), ombres (arbres), onduleur, tableau / compteur, trajet des câbles — orienter le Nord.')]},
@@ -541,7 +610,7 @@ function setAcc(c,c2){const st=document.documentElement.style;st.setProperty('--
 const LOGO_URLS=['https://www.aquitainenergie.fr/templates/captain/img/interface/logo_trans.png'];
 function logo(cls){const box=h('span',{class:cls||'logo'});let i=0;const im=h('img',{alt:'Aquitaine Énergie',src:LOGO_URLS[0]});im.onerror=()=>{i++;if(i<LOGO_URLS.length)im.src=LOGO_URLS[i];else box.replaceChildren(h('b',{},'AQUITAINE ',h('i',{},'ÉNERGIE')))};box.append(im);return box}
 function save(){if(!cur)return;const o=cur;o.updated=Date.now();clearTimeout(saveT);const s=$('#saved');if(s)s.textContent='…';saveT=setTimeout(async()=>{await dbPut(o);const s=$('#saved');if(s)s.textContent='Enregistré ✓'},350)}
-function progress(o){const sc=SCHEMAS[o.type];let t=0,f=0;for(const s of sc.sections){if(s.show&&!s.show(o.d))continue;for(const x of s.fields){if(['info','calc','sign','pick','shade'].includes(x.t)||x.show&&!x.show(o.d))continue;t++;const v=o.d[x.k];if(x.t==='table'?tableFilled(v):!isEmpty(v))f++}}return t?Math.round(f/t*100):0}
+function progress(o){const sc=SCHEMAS[o.type];let t=0,f=0;for(const s of sc.sections){if(s.show&&!s.show(o.d))continue;for(const x of s.fields){if(['info','calc','sign','pick','shade','layout'].includes(x.t)||x.show&&!x.show(o.d))continue;t++;const v=o.d[x.k];if(x.t==='table'?tableFilled(v):!isEmpty(v))f++}}return t?Math.round(f/t*100):0}
 
 /* ============ Accueil ============ */
 async function home(){
@@ -616,7 +685,7 @@ function open(o){
    h('div',{class:'grow'},h('div',{class:'brand'},sc.title.toUpperCase()),h('h1',{id:'tname'},d.nom||'Nouveau client')),h('span',{class:'saved',id:'saved'},'Enregistré ✓')),
   h('nav',{class:'nav',id:'nav'},sc.sections.map(s=>{const a=h('a',{href:'#',onclick:e=>{e.preventDefault();const el=$('#s-'+s.id);el.classList.remove('closed');el.scrollIntoView({behavior:'smooth'})}},s.n!==''?h('b',{},s.n+' '):null,s.title);reg.push({el:a,show:s.show});return a})),
   h('main',{},secs),
-  h('div',{class:'act'},h('button',{class:'btn pri',onclick:()=>preview()},'Aperçu & PDF'),h('button',{class:'btn',onclick:exporter},'Exporter (.json)')));
+  h('div',{class:'act'},h('button',{class:'btn pri',onclick:()=>preview()},'Aperçu & PDF'),h('button',{class:'btn',onclick:exporter},'Exporter (.json)'),o.type==='pv'?h('button',{class:'btn',onclick:exportDP},'Export DP'):null));
  refresh();window.scrollTo(0,0);
  const fit=()=>{const t=$('.top'),n=$('#nav');if(t&&n)n.style.top=t.offsetHeight+'px'};fit();setTimeout(fit,300);
 }
@@ -627,7 +696,7 @@ function renderSection(s,d,ch){
  const body=h('div',{class:'sb'},s.fields.map(f=>renderField(f,d,ch)));
  const el=h('section',{class:'sec '+(s.cls||''),id:'s-'+s.id},
   h('div',{class:'sh',onclick:()=>el.classList.toggle('closed')},s.n!==''?h('span',{class:'n'},s.n):null,h('h2',{},s.title),s.nd?h('span',{class:'nd',title:'Sert à la note de dimensionnement'},'ND'):null,prog,h('span',{class:'car'},'▾')),body);
- reg.push({el,show:s.show,prog:()=>{let t=0,f=0;for(const x of s.fields){if(['info','calc','sign','sketch','photos','pick','shade'].includes(x.t)||x.show&&!x.show(d))continue;t++;const v=d[x.k];if(x.t==='table'?tableFilled(v):!isEmpty(v))f++}prog.textContent=t?`${f}/${t}`:''}});
+ reg.push({el,show:s.show,prog:()=>{let t=0,f=0;for(const x of s.fields){if(['info','calc','sign','sketch','photos','pick','shade','layout'].includes(x.t)||x.show&&!x.show(d))continue;t++;const v=d[x.k];if(x.t==='table'?tableFilled(v):!isEmpty(v))f++}prog.textContent=t?`${f}/${t}`:''}});
  return el;
 }
 function inputBox(f,val,onIn){
@@ -651,6 +720,7 @@ function renderField(f,d,ch){
  else if(f.t==='table')el=renderTable(f,d,ch);
  else if(f.t==='pick')el=renderPick(f,d,ch);
  else if(f.t==='shade')el=renderShade(f,d,ch);
+ else if(f.t==='layout')el=renderLayout(f,d,ch);
  else if(f.t==='photos')el=renderPhotos(f,d,ch);
  else if(f.t==='sketch'){d[f.k]=d[f.k]||{s:[],t:[]};el=h('div',{class:'f'},h('div',{class:'leg'},f.legend),makePad(d[f.k],ch,{grid:true,ratio:0.72}))}
  else if(f.t==='sign'){d[f.k]=d[f.k]||{s:[],t:[]};el=h('div',{class:'f h'},h('span',{class:'lab'},f.l),makePad(d[f.k],ch,{grid:false,ratio:0.45,tools:false}))}
@@ -684,6 +754,7 @@ function renderPhotos(f,d,ch){
   a.length?h('div',{class:'thumbs'},a.map((u,i)=>h('div',{},h('img',{src:u,alt:it}),h('button',{type:'button','aria-label':'Supprimer la photo',onclick:()=>{a.splice(i,1);draw();ch()}},'×')))):null)}));
  draw();return wrap;
 }
+function exportDP(){if(!cur)return;const name=`DP ${cur.d.nom||'client'} ${today()}.json`.replace(/[^\p{L}\p{N} ._-]/gu,'');try{const b=new Blob([JSON.stringify({dp:dpExport(cur),fiche:cur})],{type:'application/json'});const a=h('a',{href:URL.createObjectURL(b),download:name});document.body.append(a);a.click();a.remove();toast('Fichier DP exporté : '+name)}catch(e){toast('Export impossible ici')}}
 function exporter(){if(!cur)return;const name=`Fiche ${SCHEMAS[cur.type].name} ${cur.d.nom||'client'} ${today()}.json`.replace(/[^\p{L}\p{N} ._-]/gu,'');try{const b=new Blob([JSON.stringify(cur)],{type:'application/json'});const a=h('a',{href:URL.createObjectURL(b),download:name});document.body.append(a);a.click();a.remove();toast('Fichier exporté : '+name)}catch(e){toast('Export impossible ici')}}
 
 /* ============ Aperçu / PDF ============ */
@@ -699,6 +770,7 @@ function preview(){
    else if(f.t==='calc'){const r=f.f(d);if(r)rows.push(`<div><span>${esc(f.l)}</span><b>${esc(r.v)}</b></div>`)}
    else if(f.t==='table'&&tableFilled(v)){const fixed=Array.isArray(f.rows);blocks.push(`<table><tr>${fixed?'<th></th>':''}${f.cols.map(c=>`<th>${esc(c.l)}${c.u?' ('+esc(c.u)+')':''}</th>`).join('')}</tr>${v.map((r,i)=>Object.values(r).some(x=>x)?`<tr>${fixed?`<th>${esc(f.rows[i])}</th>`:''}${f.cols.map(c=>`<td>${esc(r[c.k]||'')}</td>`).join('')}</tr>`:'').join('')}</table>`)}
    else if(f.t==='photos'){const fig=[];for(const it of f.items)for(const u of (v||{})[it]||[])fig.push(`<figure><img src="${u}" alt=""><figcaption>${esc(it)}</figcaption></figure>`);const manq=f.items.filter(it=>it!=='Autres photos'&&!((v||{})[it]||[]).length);if(fig.length)blocks.push(`<div class="pimgs">${fig.join('')}</div>`);if(manq.length)rows.push(`<div class="w"><span>Photos manquantes</span><b>${esc(manq.join(' · '))}</b></div>`)}
+   else if(f.t==='layout'){(d.pans||[]).forEach((p,i)=>{const sv=layoutSVG(d,p,['Pan A','Pan B','Pan C'][i]);if(sv)blocks.push(`<div class="pmask">${sv}</div>`)})}
    else if(f.t==='shade'){const r=shadeCalc(d);const ob=(d.masques||[]).filter(o=>num(o.az1)!=null);rows.push(`<div><span>Perte annuelle estimée par ombrage</span><b>${r.obs.length?fr(r.loss,1)+' %':'0 % (aucun obstacle relevé)'}</b></div>`,`<div><span>Latitude · pente · orientation</span><b>${fr(r.lat,2)}° · ${fr(r.tilt)}° · ${esc(d.orientation||'Sud')}</b></div>`);if(ob.length)blocks.push(`<table><tr><th>Obstacle</th><th>De</th><th>À</th><th>Hauteur angulaire</th></tr>${ob.map(o=>`<tr><td>${esc(o.type||'')}</td><td>${esc(o.az1)}° ${pt(num(o.az1))}</td><td>${esc(o.az2)}° ${pt(num(o.az2))}</td><td>${obsEl(o)!=null?fr(obsEl(o),1)+'°':''}</td></tr>`).join('')}</table>`);if(r.obs.length)blocks.push(`<div class="pmask">${maskSVG(r)}</div>`)}
    else if(f.t==='sketch'&&v&&(v.s.length||v.t.length))blocks.push(`<img class="psk" src="${padImage(v,true,0.72)}" alt="Croquis">`);
   }
@@ -726,6 +798,7 @@ function textSummary(o){const sc=SCHEMAS[o.type],d=o.d;const L=[`${sc.title.toUp
   else if(f.t==='calc'){const c=f.f(d);if(c)r.push(`${f.l} : ${c.v}`)}
   else if(f.t==='table'&&tableFilled(v))v.forEach((x,i)=>{const t=f.cols.map(c=>x[c.k]?`${c.l} ${x[c.k]}${c.u?' '+c.u:''}`:'').filter(Boolean).join(', ');if(t)r.push(`• ${Array.isArray(f.rows)?f.rows[i]:'Ligne '+(i+1)} : ${t}`)});
   else if(f.t==='photos'){const n=Object.values(v||{}).reduce((a,b)=>a+b.length,0);if(n)r.push(`${n} photo(s) — voir le PDF`)}
+  else if(f.t==='layout')(d.pans||[]).forEach((p,i)=>{const c=calep(d,p);if(c)r.push(`• Implantation ${['Pan A','Pan B','Pan C'][i]} : ${c.fit} modules (${c.per.join(' + ')}), champ ${fr(c.bw,2)} × ${fr(c.bh,2)} m, à ${fr(c.y0,2)} m du faîtage`)})
   else if(f.t==='shade'){const x=shadeCalc(d);r.push(`Perte annuelle estimée par ombrage : ${x.obs.length?fr(x.loss,1)+' %':'0 %'}`);x.obs.forEach((o,i)=>r.push(`• ${o.type||'Obstacle'} : de ${o.az1}° à ${o.az2}°, hauteur ${fr(obsEl(o),1)}°`))}}
   if(r.length)L.push('',`[${s.n!==''&&typeof s.n==='number'?s.n+'. ':''}${s.title}]`,...r)}
  return L.join('\n')}
