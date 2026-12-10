@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b3550">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Visite technique">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<title>Visite technique Aquitaine Énergie</title>
+<meta name="claude:search" content="Application de visite technique pour le technicien d'Aquitaine Énergie : reprise de la fiche de pose du commercial, relevé unité extérieure, PAC air/eau, air/air, ballon thermodynamique, électricité, liste de matériel générée automatiquement, photos, croquis, notes et PDF.">
+<style>
+/* VOICE: outil de terrain, net et rassurant, comme la fiche papier mais au pouce
+   IDEA: la fiche de pose imprimée d'Aquitaine Énergie, en cartes numérotées
+   PICTURE: le formulaire lui-même, sections à bandeau sombre, badges ND
+   COLOUR+TYPE: ardoise #14202e, bleu PAC #16617a, orange air/air #c2410c, ocre PV #8a5a12 ; Barlow Condensed + Inter
+   LAYOUT: une colonne, barre du haut collante, navigation par sections, barre d'actions en bas */
+:root{color-scheme:light dark;--bg:light-dark(#eef6f9,#0b141b);--card:light-dark(#fff,#16212d);--ink:light-dark(#14202e,#e8edf2);--mut:light-dark(#5b6878,#9aa8b7);--line:light-dark(#d6dce3,#2a3746);--head:#0b3550;--blue:#00aeef;--green:#71bf44;--sun:#f3ed34;--pac:#0a7fb3;--rr:#d9661a;--pv:#3d8b25;--acc:var(--pac);--acc2:#06506f;--nd:#f3ed34;--ok:#1d7a46;--warn:#b45309}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.cond{font-family:"Barlow Condensed","Arial Narrow",Inter,sans-serif;letter-spacing:.01em}
+button,input,select,textarea{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:20;background:linear-gradient(110deg,var(--acc),var(--acc2));color:#fff;padding:10px max(4vw,12px);display:flex;align-items:center;gap:10px;box-shadow:0 3px 0 var(--sun)}
+.logo{background:#fff;border-radius:10px;padding:4px 8px;display:flex;align-items:center;flex:none}.logo img{height:34px;display:block}.logo b{font:700 14px/1 "Barlow Condensed",sans-serif;color:#0a7fb3}.logo b i{font-style:normal;color:#3d8b25}
+.top .brand{font:700 13px/1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.08em;color:var(--sun)}
+@media(max-width:600px){.top .logo{display:none}}@media(max-width:480px){.saved{display:none}.top h1{font-size:21px}.hhead img{height:48px}.hhead h1{font-size:25px}}
+.top h1{margin:2px 0 0;font-size:24px;line-height:1.05}
+.top .grow{flex:1}
+.tbtn{background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:10px;min-height:44px;padding:0 14px;font-weight:600;cursor:pointer}
+.tbtn:focus-visible,.btn:focus-visible,.chip:focus-visible{outline:3px solid #7cc4dd;outline-offset:2px}
+.saved{font-size:12px;color:#a8b8c6}
+.nav{position:sticky;top:67px;z-index:15;display:flex;gap:6px;overflow-x:auto;padding:8px max(4vw,12px);background:var(--bg);border-bottom:1px solid var(--line);scrollbar-width:none}
+.nav a{flex:none;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;white-space:nowrap}
+.nav a b{color:var(--acc)}
+main{max-width:860px;margin:0 auto;padding:14px max(3vw,10px) 120px}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:0 0 14px;overflow:hidden;scroll-margin-top:118px}
+.sh{display:flex;align-items:center;gap:10px;background:var(--acc2);color:#fff;padding:10px 14px;cursor:pointer;user-select:none}
+.sh .n{background:var(--sun);color:#0b3550;font:700 15px/1 "Barlow Condensed","Arial Narrow",sans-serif;border-radius:5px;min-width:24px;height:24px;display:grid;place-items:center}
+.sh h2{margin:0;font-size:20px;flex:1;text-transform:uppercase}
+.sh .p{font-size:12px;color:#b9c7d4;white-space:nowrap}
+.sh .nd{background:var(--nd);color:#2b2a00;font:700 11px/1 Inter;border-radius:4px;padding:4px 6px}
+.sh .car{transition:transform .2s}.sec.closed .car{transform:rotate(-90deg)}.sec.closed .sb{display:none}
+.sec.ro .sh{background:var(--pac)}.sec.rr .sh{background:var(--rr)}.sec.pvc .sh{background:var(--pv)}
+.sec{border-top:4px solid var(--acc)}
+.sb{padding:14px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px 12px}
+.f{grid-column:span 6}.f.h{grid-column:span 3}.f.t{grid-column:span 2}
+@media(max-width:560px){.f.h,.f.t{grid-column:span 6}.f.t.k,.f.h.k{grid-column:span 3}}
+.lab{display:block;font-size:14px;font-weight:600;margin-bottom:5px}
+.hint{display:block;font-size:13px;color:var(--mut);margin:-3px 0 5px}
+.inp{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:light-dark(#fbfcfd,#0f1821);min-height:46px}
+.inp:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
+.inp input,.inp select,textarea{flex:1;border:0;background:transparent;padding:10px 12px;font-size:16px;outline:0;width:100%}
+.inp .u{padding:0 12px 0 4px;color:var(--mut);font-size:14px;white-space:nowrap}
+textarea{border:1px solid var(--line);border-radius:10px;min-height:84px;resize:vertical;background:light-dark(#fbfcfd,#0f1821)}
+textarea:focus{border-color:var(--acc);outline:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:10px;min-height:44px;padding:8px 13px;font-size:15px;cursor:pointer;text-align:left;display:flex;align-items:center;gap:8px}
+.chip::before{content:"";width:18px;height:18px;border:2px solid var(--mut);border-radius:4px;flex:none}
+.chip.r::before{border-radius:50%}
+.chip[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card));font-weight:600}
+.chip[aria-pressed=true]::before{background:var(--acc);border-color:var(--acc);box-shadow:inset 0 0 0 3px var(--card)}
+.info{grid-column:span 6;background:light-dark(#fdfbe0,#26250f);border-left:4px solid #d9cf1c;border-radius:8px;padding:10px 12px;font-size:14px}
+.calc{grid-column:span 6;border-radius:10px;padding:10px 12px;background:light-dark(#eef4f7,#12232c);font-size:15px}
+.calc b{font-size:19px}.calc.ok b{color:var(--ok)}.calc.warn b{color:var(--warn)}
+.rows{display:grid;gap:10px}
+.row{border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;position:relative}
+.row .rt{grid-column:1/-1;font-weight:700;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+.row label{font-size:12px;color:var(--mut);display:block;margin-bottom:2px}
+.row .inp{min-height:42px}
+.link{background:none;border:0;color:var(--acc);font-weight:600;cursor:pointer;min-height:40px;padding:0 6px}
+.link.del{color:#b42318}
+.ph{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
+.ph .pt{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.ph .pt span{font-weight:600;font-size:15px}
+.ph .pt .ok{color:var(--ok)}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.thumbs div{position:relative}.thumbs img{width:84px;height:84px;object-fit:cover;border-radius:8px;display:block}
+.thumbs button{position:absolute;top:-6px;right:-6px;width:28px;height:28px;border-radius:50%;border:0;background:#b42318;color:#fff;font-weight:700;cursor:pointer}
+.addp{position:relative;overflow:hidden;display:inline-flex;align-items:center;min-height:42px;padding:0 14px;border-radius:10px;background:var(--acc);color:#fff;font-weight:600;font-size:14px;cursor:pointer}
+.addp input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.pad{display:block;width:100%;border:1px solid var(--line);border-radius:10px;touch-action:none;background:#fff}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;align-items:center}
+.tools .chip{min-height:40px;padding:6px 10px;font-size:14px}.tools .chip::before{display:none}
+.dot{width:16px;height:16px;border-radius:50%;display:inline-block}
+.leg{font-size:13px;color:var(--mut);margin-bottom:6px}
+</style>
+<div id="app"></div>
+
+<style>
+.hhead{background:#fff;border-bottom:5px solid transparent;border-image:linear-gradient(90deg,#00aeef,#71bf44 70%,#f3ed34) 1;padding:14px max(4vw,12px);display:flex;align-items:center;gap:14px}.hhead img{height:64px}.hhead .tx{color:#0b3550}.hhead h1{margin:0;font-size:30px;line-height:1}.hhead small{color:#3d8b25;font-weight:600}
+.home{max-width:860px;margin:0 auto;padding:18px max(3vw,12px) 60px}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:6px 0 22px}
+.new{border:0;border-radius:16px;padding:18px;text-align:left;color:#fff;cursor:pointer;min-height:132px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 6px 18px rgba(20,32,46,.18)}
+.new{position:relative;overflow:hidden}.new::after{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:var(--sun);opacity:.9}.new.pac::after{background:radial-gradient(circle,#fff 0 18%,#bfeaff 19% 40%,transparent 41%);opacity:.5}
+.new.pac{background:linear-gradient(135deg,#00aeef,#0a6f9e)}.new.pv{background:linear-gradient(135deg,#71bf44,#2f7a1c)}
+.new>*{position:relative;z-index:1}.new small{font:600 13px/1.2 Inter;opacity:.85}.new strong{font:700 30px/1 "Barlow Condensed","Arial Narrow",sans-serif}.new span{font-size:14px;opacity:.9}
+.list h3{font-size:22px;margin:0 0 10px}
+.item{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;cursor:pointer}
+.item .tag{font:700 13px/1 "Barlow Condensed","Arial Narrow",sans-serif;color:#fff;border-radius:6px;padding:6px 8px;flex:none}
+.item .tag.pac{background:#00aeef}.item .tag.vt{background:#0b3550}.item.vt{border-left-color:#0b3550}.new.vt{background:linear-gradient(135deg,#0b3550,#0a7fb3)}.new.vt::after{background:var(--sun);opacity:.85}label.new{display:flex}.item .tag.pv{background:#71bf44}
+.item{border-left:5px solid var(--line)}.item.pac{border-left-color:#00aeef}.item.pv{border-left-color:#71bf44}
+.item .main{flex:1}.item .nm{font-weight:600}.item .meta{font-size:13px;color:var(--mut)}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#00aeef,#71bf44)}
+.empty{color:var(--mut);background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:18px;text-align:center}
+.foot{margin-top:26px;display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:44px;padding:0 16px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;position:relative;overflow:hidden}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.small{font-size:13px;color:var(--mut);margin-top:16px}
+.act{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);padding:10px max(3vw,10px) calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.modal{position:fixed;inset:0;background:rgba(10,16,24,.55);display:grid;place-items:center;z-index:50;padding:16px}
+.modal>div{background:var(--card);border-radius:14px;padding:18px;max-width:420px;width:100%}
+.modal p{margin:0 0 12px}.modal .inp{margin-bottom:12px}.modal .acts{display:flex;gap:8px;justify-content:flex-end}
+.login{max-width:420px;margin:8vh auto 0;padding:0 16px}.login .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 6px 18px rgba(20,32,46,.12)}.login h2{margin:0 0 6px;font-size:28px}.login p{margin:0 0 14px;color:var(--mut)}.login .err{color:#b42318;font-weight:600;min-height:1.5em;margin:8px 0 0}.envoi{grid-column:span 6;border-radius:10px;padding:10px 12px;font-size:15px;background:light-dark(#eef4f7,#12232c)}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#14202e;color:#fff;padding:10px 16px;border-radius:10px;z-index:60;font-size:14px;max-width:92vw}
+</style>
+
+<style>
+/* Aperçu / impression */
+.prev{max-width:900px;margin:0 auto;padding:16px max(3vw,10px) 110px}
+.sheet{background:#fff;color:#14202e;border-radius:12px;padding:22px;box-shadow:0 4px 18px rgba(0,0,0,.08)}
+.sheet .hd{display:flex;justify-content:space-between;gap:12px;border-bottom:4px solid transparent;border-image:linear-gradient(90deg,#00aeef,#71bf44 70%,#f3ed34) 1;padding-bottom:10px;margin-bottom:12px;flex-wrap:wrap}
+.plogo img{height:56px;display:block}.plogo b{font:700 16px/1 "Barlow Condensed",sans-serif;color:#0a7fb3}.sheet .hd .b{font:700 13px/1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.08em;color:var(--acc)}
+.sheet .hd h2{font-size:34px;margin:4px 0 2px;line-height:1}
+.sheet .hd .s{font-size:13px;color:#5b6878}
+.sheet .kv{font-size:13px;text-align:right}
+.ps{break-inside:avoid-page;margin-top:12px}
+.ps h3{margin:0 0 6px;font-size:17px;background:#0b3550;color:#fff;padding:5px 10px;border-radius:4px;text-transform:uppercase}
+.ps.ro h3{background:#0a7fb3}.ps.rr h3{background:#d9661a}.ps.pvc h3{background:#3d8b25}
+.ps h3 em{font:700 10px/1 Inter;background:#f3ed34;color:#3a2a00;padding:3px 5px;border-radius:3px;margin-left:8px;vertical-align:middle;font-style:normal}
+.pg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 18px;font-size:13px}
+.pg div{padding:3px 0;border-bottom:1px solid #e6eaef;display:flex;gap:8px}
+.pg div span{color:#5b6878;flex:0 0 46%}.pg div b{font-weight:600}
+.pg .w{grid-column:1/-1}
+.ps table{width:100%;border-collapse:collapse;font-size:12px;margin:6px 0}
+.ps th,.ps td{border:1px solid #d6dce3;padding:4px 6px;text-align:left}.ps th{background:#eef2f6}
+.pimgs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}
+.pimgs figure{margin:0;font-size:11px;color:#5b6878}.pimgs img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:4px;border:1px solid #d6dce3}
+.psk{width:100%;border:1px solid #d6dce3;border-radius:4px}
+.sigs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px;font-size:12px}
+.sigs div{border:1px solid #d6dce3;border-radius:6px;min-height:90px;padding:6px}.sigs img{width:100%}
+.miss{font-size:13px;background:#fdf7e6;border-left:4px solid #e3b341;padding:8px 10px;border-radius:6px;margin-bottom:12px;color:#3a2a00}
+.pf{margin-top:16px;font-size:11px;color:#5b6878;border-top:1px solid #d6dce3;padding-top:6px}
+@media(max-width:600px){.sheet .kv{text-align:left}.pg{grid-template-columns:1fr}.pimgs{grid-template-columns:repeat(2,minmax(0,1fr))}.sigs{grid-template-columns:1fr}.sheet{padding:14px}}
+@media print{
+  @page{size:A4;margin:10mm}
+  body{background:#fff}
+  .noprint,.top,.act,.nav,.toast{display:none!important}
+  .prev{padding:0;max-width:none}.sheet{box-shadow:none;border-radius:0;padding:0}
+  .pg{grid-template-columns:repeat(2,minmax(0,1fr))}.pimgs{grid-template-columns:repeat(4,minmax(0,1fr))}.sigs{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ps h3,.sh,.tag{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+
+<script>
+{
+/* ============ Schéma de la visite technique ============ */
+const T=(k,l,o={})=>({t:'text',k,l,w:'h',...o});
+const N=(k,l,unit,o={})=>({t:'text',num:1,k,l,unit,w:'t',...o});
+const D=(k,l,o={})=>({t:'text',type:'date',k,l,w:'h',...o});
+const R=(k,l,opts,o={})=>({t:'radio',k,l,opts,...o});
+const C=(k,l,opts,o={})=>({t:'check',k,l,opts,...o});
+const A=(k,l,o={})=>({t:'area',k,l,...o});
+const TB=(k,l,cols,rows,o={})=>({t:'table',k,l,cols,rows,...o});
+const PH=(k,l,items,o={})=>({t:'photos',k,l,items,...o});
+const SK=(k,l,legend,o={})=>({t:'sketch',k,l,legend,...o});
+const SG=(k,l)=>({t:'sign',k,l});
+const CALC=(k,l,f)=>({t:'calc',k,l,f});
+const INFO=(html,o={})=>({t:'info',html,...o});
+const BTN=(l,run,o={})=>({t:'btn',l,run,...o});
+const num=v=>{const n=parseFloat(String(v??'').replace(/\s/g,'').replace(',','.'));return isNaN(n)?null:n};
+const has=(d,k,v)=>Array.isArray(d[k])&&d[k].includes(v);
+const RO='Pack RO — PAC air/eau',RR='Pack RR — PAC air/air',BT='Ballon thermo';
+const isRO=d=>!(d.packs||[]).length||has(d,'packs',RO);
+const isRR=d=>!(d.packs||[]).length||has(d,'packs',RR);
+const isBT=d=>has(d,'packs',BT);
+const fr=(n,dec=1)=>n.toLocaleString('fr-FR',{maximumFractionDigits:dec});
+const FOURN=['Partédis','Clim Plus','3C Clim','ACR'];
+const LIAISONS=['1/4 - 3/8','1/4 - 1/2','3/8 - 5/8','1/2 - 3/4'];
+const hasPhotos=k=>d=>d[k]&&Object.values(d[k]).some(a=>a&&a.length);
+const hasSketch=k=>d=>d[k]&&((d[k].s||[]).length||(d[k].t||[]).length);
+const PHOTOS_COM=['Chaudière + plaque signalétique','Tableau et compteur électriques','Radiateurs (1 par type) / collecteur plancher','Emplacement unité ext. + module int.','Façades, cuve, conduit','Autres photos'];
+
+/* Liste de matériel générée à partir de la visite */
+function genMat(d){
+ const L=[];const fou=d.appro||'';
+ const add=(des,q,u='u')=>{if(q===0||q===null)return;L.push({des,q:q===''?'':String(q).replace('.',','),u,fou,st:'À commander',a:'1'})};
+ const marge=x=>Math.ceil(x*1.1);
+ let nUE=0;
+ if(isRR(d)&&(d.rr_ue_ref||d.rr_modele||(d.rr_ui||[]).some(r=>r.ref||r.piece))){
+  nUE++;
+  add(`Unité extérieure air/air ${[d.rr_modele,d.rr_ue_ref].filter(Boolean).join(' — ')||'(réf. à préciser)'}${d.rr_puiss?' · '+d.rr_puiss+' kW':''}`,1);
+  if(d.rr_ue_ref2){nUE++;add(`Unité extérieure air/air n° 2 ${d.rr_ue_ref2}`,1)}
+  const ui=(d.rr_ui||[]).filter(r=>Object.values(r).some(x=>x));
+  ui.forEach((r,i)=>add(`Unité intérieure ${r.ref||'(réf. à préciser)'}${r.kw?' · '+r.kw+' kW':''} — ${r.piece||'pièce '+(i+1)}`,1));
+  const byD={};ui.forEach(r=>{const l=num(r.lg);if(l)byD[r.liq||'Ø à préciser']=(byD[r.liq||'Ø à préciser']||0)+l});
+  for(const[k,v]of Object.entries(byD))add(`Liaison frigorifique cuivre isolée ${k} (+10 % de marge)`,marge(v),'m');
+  const gou=ui.map(r=>num(r.gou)).filter(x=>x).reduce((a,b)=>a+b,0);if(gou)add('Goulotte + accessoires (angles, couvercles, embouts) (+10 %)',marge(gou),'m');
+  const pompes=ui.filter(r=>r.pompe==='Oui').length;if(pompes)add('Pompe de relevage condensats',pompes);
+  if(ui.length)add('Fourreau / manchon de traversée de mur',ui.length);
+  if(d.rr_wifi==='Oui'&&ui.length)add('Module Wi-Fi (1 par unité intérieure)',ui.length);
+  const tubeCond=ui.map(r=>num(r.lg)).filter(x=>x).reduce((a,b)=>a+b,0);if(tubeCond)add('Tube d’évacuation des condensats (+10 %)',marge(tubeCond),'m');
+ }
+ if(isRO(d)&&(d.ro_modele||d.ro_marque||d.ro_puiss)){
+  nUE++;
+  add(`PAC air/eau ${[d.ro_marque,d.ro_modele].filter(Boolean).join(' ')||'(réf. à préciser)'}${d.ro_puiss?' · '+d.ro_puiss+' kW':''}${d.ro_type?' · '+d.ro_type.toLowerCase():''}`,1);
+  if(d.ro_ballon==='Séparé')add(`Ballon ECS séparé${d.ro_ballon_l?' '+d.ro_ballon_l+' L':''}`,1);
+  if(d.ro_type==='Bi-bloc'&&num(d.ro_frigo_l))add(`Liaison frigorifique isolée ${d.ro_frigo_d||'(Ø à préciser)'} (+10 %)`,marge(num(d.ro_frigo_l)),'m');
+  if(num(d.ro_hyd_l))add(`Tube hydraulique ${d.ro_hyd_tube||''} ${d.ro_hyd_d||''} (aller + retour, +10 %)`.replace(/\s+/g,' '),marge(num(d.ro_hyd_l)*2),'m');
+  if(num(d.ro_hyd_l)&&d.ro_ue!=='Au sol (socle / plots)'||num(d.ro_isol))add('Isolant de tuyauterie extérieur (+10 %)',marge(num(d.ro_isol)||num(d.ro_hyd_l)*2),'m');
+  for(const x of d.ro_hydrau||[])add(x,1);
+  for(const x of d.ro_regul||[])add(x,1);
+ }
+ if(isBT(d)){
+  add(`Chauffe-eau thermodynamique ${d.bt_ref||''}${d.ballon_vol?' '+d.ballon_vol+' L':''}`.replace(/\s+/g,' '),1);
+  if(d.bt_gaine&&d.bt_gaine!=='Sans gaine (air ambiant)'&&num(d.bt_gaine_l))add(`Gaine isolée ${d.bt_gaine_d||''} (+10 %)`.replace(/\s+/g,' '),marge(num(d.bt_gaine_l)),'m');
+  if(d.bt_gaine==='Gainé 2 conduits'||d.bt_gaine==='Gainé 1 conduit')add('Kit de raccordement / bouches de gaine',d.bt_gaine==='Gainé 2 conduits'?2:1);
+  for(const x of d.bt_hydrau||[])add(x,1);
+ }
+ if(d.ue_support&&nUE)add(`Support unité extérieure : ${d.ue_support}${d.ue_support_ref?' ('+d.ue_support_ref+')':''}`,nUE);
+ if(d.el_cable&&num(d.el_cable_l))add(`Câble d’alimentation R2V ${d.el_cable} (+10 %)`,marge(num(d.el_cable_l)),'m');
+ if(d.el_disj)add(`Disjoncteur ${d.el_disj} courbe ${d.el_courbe||'C'}`,1);
+ if(d.el_diff==='Différentiel 30 mA à ajouter')add('Interrupteur différentiel 30 mA type A',1);
+ const inter=num(d.el_interco_l)||(isRR(d)?(d.rr_ui||[]).map(r=>num(r.lg)).filter(x=>x).reduce((a,b)=>a+b,0):0);
+ if(d.el_interco&&d.el_interco!=='Fourni constructeur'&&inter)add(`Câble d’interconnexion R2V ${d.el_interco} (+10 %)`,marge(inter),'m');
+ for(const x of d.el_coffret||[])add(x,1);
+ if(has(d,'el_chemin','Gaine ICTA')&&num(d.el_cable_l))add('Gaine ICTA (+10 %)',marge(num(d.el_cable_l)),'m');
+ if(has(d,'el_chemin','Sous fourreau extérieur')&&num(d.el_cable_l))add('Fourreau TPC enterré (+10 %)',marge(num(d.el_cable_l)),'m');
+ for(const x of d.deposer||[])if(x!=='Conduit')add(`Prestation : ${x.toLowerCase()}`,1,'lot');
+ const keep=(d.materiel||[]).filter(r=>!r.a&&Object.values(r).some(x=>x));
+ d.materiel=[...L,...keep];
+ return L.length;
+}
+
+const VT={type:'vt',name:'VT',title:'Visite technique',color:'#0b3550',color2:'#0a7fb3',
+ sub:'Relevé technique et liste de matériel pour l’installation',
+ sections:[
+ {id:'dossier',n:'',title:'Dossier',fields:[
+  T('tech','Technicien'),T('commercial','Commercial (vendeur)'),
+  T('devis','N° devis',{w:'h k'}),D('date_vt','Date de la visite technique',{w:'h k'}),D('date_pose','Pose prévue le',{w:'h k'}),
+  C('packs','Type de projet',[RO,RR,BT]),
+  N('ballon_vol','Volume ballon thermo','L',{show:isBT}),
+  INFO('Les informations de la <b>fiche de pose du commercial</b> sont reprises automatiquement quand la visite est créée à partir de sa fiche. Vérifiez-les et complétez sur place.',{show:d=>!!d.source}),
+  INFO('Astuce : pour pré-remplir, revenez à l’accueil et utilisez <b>« Reprendre une fiche de pose »</b>.',{show:d=>!d.source})]},
+ {id:'client',n:1,title:'Client & accès',fields:[
+  T('nom','Nom / Prénom',{w:'f'}),T('tel','Téléphone',{type:'tel'}),T('email','E-mail',{type:'email'}),
+  T('adresse','Adresse du chantier',{w:'f'}),T('cp','Code postal',{im:'numeric',w:'t k'}),T('commune','Commune',{w:'h'}),
+  C('acces','Accès chantier',['Facile','Portail étroit','Escalier / étage','Stationnement difficile']),
+  R('present','Client présent le jour J',['Oui','Non']),T('contact','Contact sur place'),
+  A('contraintes','Contraintes (horaires, animaux, voisinage, lotissement, ABF…)')]},
+ {id:'vendeur',n:'i',title:'Notes du commercial',show:d=>!!(d.observations||d.remarques||hasPhotos('photos_com')(d)||hasSketch('croquis_com')(d)),fields:[
+  A('observations','Observations de la visite commerciale'),A('remarques','Remarques pour le technicien'),
+  PH('photos_com','Photos prises par le commercial',PHOTOS_COM,{show:hasPhotos('photos_com')}),
+  SK('croquis_com','Croquis du commercial','Croquis repris de la fiche de pose (modifiable).',{show:hasSketch('croquis_com')})]},
+ {id:'ue',n:2,title:'Unité(s) extérieure(s)',fields:[
+  A('ue_empl','Emplacement retenu (façade, hauteur, distances)',{hint:'Éviter chambres et voisins, dégagement 30 cm derrière, 1 m devant'}),
+  R('ue_support','Support',['Socle sol / plots','Consoles murales','Toit-terrasse / chevalets']),T('ue_support_ref','Réf. / dimensions du support'),
+  N('ue_hauteur','Hauteur de pose','m',{w:'t k'}),N('ue_dist_lim','Distance limite de propriété','m',{w:'t k'}),
+  C('ue_condensats','Condensats unité ext.',['Écoulement gravitaire','Cordon chauffant','Lit de graviers / puits perdu']),
+  C('ue_acces','Moyens d’accès',['Plain-pied','Échelle','Échafaudage','Nacelle'])]},
+ {id:'ro',n:3,title:'Pack RO — air / eau',cls:'ro',show:isRO,fields:[
+  T('ro_marque','Marque',{list:['Airwell','Daikin','Heiwa','Atlantic']}),N('ro_puiss','Puissance nominale','kW'),
+  T('ro_modele','Modèle + référence exacte',{w:'f',hint:'Identique devis / facture / attestation'}),
+  R('ro_type','Type',['Monobloc','Bi-bloc']),R('ro_alim','Alimentation PAC',['Mono','Tri']),
+  R('ro_ue','Unité extérieure',['Au sol (socle / plots)','Murale (consoles)','Toit-terrasse']),
+  T('ro_module','Emplacement module intérieur / hydrokit',{w:'f'}),
+  N('ro_dist','Distance UE → module','m',{w:'h k'}),N('ro_murs','Nb de murs à traverser','',{w:'h k'}),
+  R('ro_frigo_d','Liaison frigorifique',LIAISONS,{show:d=>d.ro_type==='Bi-bloc'}),N('ro_frigo_l','Longueur liaison frigo','m',{show:d=>d.ro_type==='Bi-bloc'}),
+  R('ro_hyd_tube','Tube hydraulique',['Multicouche','Cuivre','PER']),T('ro_hyd_d','Diamètre',{list:['Ø 20','Ø 26','Ø 32','Ø 40'],w:'t k'}),N('ro_hyd_l','Longueur (aller)','m',{w:'t k'}),
+  N('ro_isol','Isolant extérieur','m',{w:'t k',hint:'Si différent de la longueur aller-retour'}),
+  R('ro_ballon','Ballon ECS',['Intégré','Séparé','Thermodynamique']),N('ro_ballon_l','Volume ballon','L',{show:d=>d.ro_ballon==='Séparé'||d.ro_ballon==='Thermodynamique'}),
+  C('ro_hydrau','Hydraulique',['Désembouage (produit + station)','Filtre magnétique / pot à boues','Vase d’expansion','Soupape de sécurité','Vanne 3 voies / mélangeuse','Bouteille de découplage','Pompe de relevage condensats','Disconnecteur / remplissage']),
+  C('ro_regul','Régulation',['Sonde extérieure','Thermostat d’ambiance filaire','Thermostat d’ambiance radio','Module Wi-Fi']),
+  C('deposer','Dépose / neutralisation',['Chaudière','Cumulus','Cuve fioul','Neutralisation cuve','Conduit'])]},
+ {id:'rr',n:4,title:'Pack RR — air / air',cls:'rr',show:isRR,fields:[
+  T('rr_modele','Marque / gamme',{list:['Airwell','Daikin','Heiwa']}),T('rr_ue_ref','Réf. exacte unité ext.'),T('rr_ue_ref2','2e unité ext. (mono-split ou 2e multi)',{hint:'Laisser vide s’il n’y en a qu’une'}),
+  N('rr_puiss','Puissance UE','kW',{w:'h k'}),R('rr_alim','Alimentation',['Mono','Tri']),
+  TB('rr_ui','Unités intérieures (une ligne par pièce)',[{k:'piece',l:'Pièce'},{k:'ref',l:'Réf. unité int.'},{k:'kw',l:'Puissance',u:'kW',num:1},{k:'liq',l:'Liaison Ø',o:LIAISONS},{k:'lg',l:'Long. liaison',u:'m',num:1},{k:'gou',l:'Goulotte',u:'m',num:1},{k:'mur',l:'Mur traversé',u:'cm',num:1},{k:'haut',l:'Hauteur pose',u:'m',num:1},{k:'pompe',l:'Pompe relevage',o:['Non','Oui']}],1),
+  CALC('rr_total','Total',d=>{const r=(d.rr_ui||[]).filter(x=>x.piece||x.ref||x.kw);if(!r.length)return null;const s=r.map(x=>num(x.kw)).filter(x=>x!=null).reduce((a,b)=>a+b,0);const L=r.map(x=>num(x.lg)).filter(x=>x!=null).reduce((a,b)=>a+b,0);const pu=num(d.rr_puiss);return{v:`${r.length} unité${r.length>1?'s':''} · ${fr(s)} kW${L?` · ${fr(L)} m de liaisons`:''}`,cls:pu&&s?(s/pu>1.35?'warn':'ok'):'',m:pu&&s?`Rapport UI / UE : ${fr(s/pu*100,0)} %${s/pu>1.35?' — vérifier la compatibilité avec le constructeur':''}`:''}}),
+  C('rr_passage','Passage liaisons & condensats',['Goulottes','Encastré','Par les combles','Pompe de relevage']),
+  R('rr_wifi','Module Wi-Fi',['Oui','Non'])]},
+ {id:'bt',n:5,title:'Ballon thermodynamique',cls:'ro',show:isBT,fields:[
+  T('bt_ref','Marque / modèle',{list:['Thermor Aeromax 6','Atlantic Explorer','Ariston Nuos']}),T('bt_empl','Emplacement'),
+  R('bt_gaine','Configuration air',['Sans gaine (air ambiant)','Gainé 1 conduit','Gainé 2 conduits']),
+  R('bt_gaine_d','Diamètre de gaine',['Ø 160','Ø 200'],{show:d=>d.bt_gaine&&d.bt_gaine!=='Sans gaine (air ambiant)'}),N('bt_gaine_l','Longueur de gaine','m',{show:d=>d.bt_gaine&&d.bt_gaine!=='Sans gaine (air ambiant)'}),
+  C('bt_hydrau','Raccordement',['Groupe de sécurité','Réducteur de pression','Raccords diélectriques','Siphon / évacuation','Vase sanitaire'])]},
+ {id:'elec',n:6,title:'Électricité',fields:[
+  R('alim','Alimentation',['Monophasé','Triphasé']),N('abo','Abonnement','kVA',{w:'h k'}),
+  N('dist_tab','Distance tableau → unité ext.','m',{w:'h k'}),R('place_tab','Place libre au tableau',['Oui','Non']),
+  R('tab_etat','Tableau / terre / différentiel 30 mA',['Conforme','À vérifier','Mise aux normes à prévoir']),
+  R('el_disj','Disjoncteur PAC',['10 A','16 A','20 A','25 A','32 A']),R('el_courbe','Courbe',['C','D']),
+  R('el_diff','Différentiel',['Existant OK','Différentiel 30 mA à ajouter']),
+  R('el_cable','Câble d’alimentation',['3G1,5','3G2,5','3G4','3G6','5G2,5','5G4','5G6']),N('el_cable_l','Longueur câble alim.','m',{w:'h k'}),
+  R('el_interco','Câble d’interconnexion',['4G1,5','4G2,5','Fourni constructeur']),N('el_interco_l','Longueur interconnexion','m',{w:'h k',hint:'Vide = somme des liaisons en air/air'}),
+  C('el_chemin','Cheminement',['Goulotte','Gaine ICTA','Sous fourreau extérieur','Par les combles','Vide sanitaire']),
+  R('el_terre','Mise à la terre',['OK','À mesurer','À reprendre']),
+  C('el_coffret','À ajouter',['Coffret / tableau divisionnaire','Interrupteur de proximité UE','Parafoudre'])]},
+ {id:'inter',n:7,title:'Intervention',fields:[
+  N('nb_tech','Techniciens','',{w:'t k'}),N('duree','Durée estimée','jour(s)',{w:'t k'}),T('appro','Fournisseur principal',{list:FOURN,w:'t'}),
+  C('outillage','Outillage / moyens',['Carottage Ø 65','Carottage Ø 100','Pompe à vide + manifold','Azote','Station de désembouage','Échafaudage','Nacelle','Benne / évacuation'])]},
+ {id:'mat',n:8,title:'Liste de matériel',fields:[
+  BTN('⚙ Générer la liste depuis la visite',d=>{const n=genMat(d);toast(n?`${n} ligne${n>1?'s':''} générée${n>1?'s':''} — vos lignes ajoutées à la main sont conservées`:'Rien à générer : complétez d’abord les sections 2 à 7')},{hint:'Recalcule les lignes automatiques (+10 % de marge sur les longueurs). Les lignes saisies à la main sont gardées.'}),
+  TB('materiel','Matériel à commander',[{k:'des',l:'Référence / désignation'},{k:'q',l:'Qté',num:1},{k:'u',l:'Unité',o:['u','m','lot']},{k:'fou',l:'Fournisseur',o:FOURN},{k:'st',l:'Statut',o:['À commander','Commandé','En stock','Livré']}],1),
+  CALC('mat_tot','Lignes',d=>{const r=(d.materiel||[]).filter(x=>x.des);if(!r.length)return null;const ac=r.filter(x=>!x.st||x.st==='À commander').length;return{v:`${r.length} ligne${r.length>1?'s':''} · ${ac} à commander`,cls:ac?'warn':'ok'}})]},
+ {id:'photos',n:'📷',title:'Photos de la visite',fields:[
+  PH('photos_vt','Photos générales',['Façade / vue d’ensemble','Emplacement unité extérieure','Tableau électrique + compteur','Cheminement câbles / liaisons','Accès chantier','Autres photos']),
+  PH('photos_ro','Air / eau',['Chaudière + plaque signalétique','Emplacement module / hydrokit','Radiateurs / collecteur plancher','Départ / retour chauffage','Cuve / conduit'],{show:isRO}),
+  PH('photos_rr','Air / air',['Emplacement de chaque unité intérieure','Murs à traverser (intérieur / extérieur)','Combles / passage des liaisons'],{show:isRR}),
+  PH('photos_bt','Ballon thermodynamique',['Emplacement du ballon','Arrivée d’eau / évacuation','Ancien ballon + plaque'],{show:isBT})]},
+ {id:'croquis',n:9,title:'Croquis',fields:[
+  T('echelle','1 carreau =',{unit:'m',w:'t k'}),
+  SK('croquis_vt','Croquis','Légende : UE = unité ext. · UI = unité int. · B = ballon · T = tableau · R = radiateur · trait = liaison · ✕ traversée de mur — cotes, longueurs, Nord.')]},
+ {id:'notes',n:'✎',title:'Notes',fields:[
+  A('notes_vt','Notes de visite'),A('vigilance','Points de vigilance pour la pose'),A('a_voir','À voir avec le client / le commercial')]},
+ {id:'fin',n:'✓',title:'Validation',fields:[
+  INFO('Dès que le statut passe à <b>« Prêt pour commande »</b> ou <b>« Prêt pour la pose »</b>, le PDF de la visite part <b>automatiquement</b> au bureau (Damien et Loïc), avec la liste de matériel. Sans réseau, il part dès que le réseau revient.'),
+  R('statut','Statut',['Visite à compléter','Prêt pour commande','Matériel commandé','Prêt pour la pose']),
+  BTN('📤 Terminer la visite et l’envoyer au bureau',async d=>{if(!d.statut||d.statut==='Visite à compléter')d.statut='Prêt pour commande';await dbPut(cur);await sendVisit(cur,true)}),
+  CALC('envoi_st','Envoi au bureau',d=>{const e=d.envoi;if(!e)return null;if(e.ok)return{v:`Envoyé le ${new Date(e.date).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})}`,cls:'ok',m:`Statut envoyé : ${e.statut}`};return{v:'En attente d’envoi',cls:'warn',m:e.err||'L’envoi se fera automatiquement dès que le réseau revient.'}}),
+  SG('sig_tech','Signature technicien')]}
+]};
+const SCHEMAS={vt:VT};
+
+/* Reprise d'une fiche de pose PAC (appli fiches-pose) */
+function fromFichePose(o){
+ const s=o.d||{};const d={};
+ const skip=new Set(['sig_com','sig_tech','photos','croquis','rr_pieces','date_visite']);
+ for(const[k,v]of Object.entries(s))if(!skip.has(k))d[k]=JSON.parse(JSON.stringify(v));
+ if(s.photos)d.photos_com=s.photos;
+ if(s.croquis)d.croquis_com=s.croquis;
+ if(Array.isArray(s.rr_pieces))d.rr_ui=s.rr_pieces.filter(r=>Object.values(r).some(x=>x)).map(r=>({piece:r.piece||'',kw:r.ui||'',lg:r.liaison||''}));
+ if(s.echelle)d.echelle=s.echelle;
+ d.date_visite_com=s.date_visite||'';
+ d.source=`Fiche de pose de ${s.commercial||'commercial'}${s.date_visite?' du '+fdate(s.date_visite):''}`;
+ return d;
+}
+
+/* ============ Stockage (IndexedDB, repli mémoire) ============ */
+const mem=new Map();let db=null;
+function openDB(){return new Promise(res=>{try{const r=indexedDB.open('ae-visite-technique',1);r.onupgradeneeded=()=>r.result.createObjectStore('dossiers',{keyPath:'id'});r.onsuccess=()=>{db=r.result;res()};r.onerror=()=>res()}catch(e){res()}})}
+function tx(mode,fn){return new Promise((res,rej)=>{try{const t=db.transaction('dossiers',mode);const s=t.objectStore('dossiers');const r=fn(s);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)}catch(e){rej(e)}})}
+const dbAll=async()=>{if(db){try{return await tx('readonly',s=>s.getAll())||[]}catch(e){}}return[...mem.values()]};
+const dbPut=async o=>{mem.set(o.id,o);if(db){try{await tx('readwrite',s=>s.put(o))}catch(e){toast('Enregistrement impossible : stockage plein ?')}}};
+const dbDel=async id=>{mem.delete(id);if(db){try{await tx('readwrite',s=>s.delete(id))}catch(e){}}};
+const SETK='ae-vt-reglages';
+let settings={tech:'Yannick Sanchez',email:''};
+try{Object.assign(settings,JSON.parse(localStorage.getItem(SETK)||'{}'))}catch(e){}
+const saveSettings=()=>{try{localStorage.setItem(SETK,JSON.stringify(settings))}catch(e){}};
+
+/* ============ Utilitaires ============ */
+const $=(s,r=document)=>r.querySelector(s);
+function h(tag,a={},...kids){const e=document.createElement(tag);for(const[k,v] of Object.entries(a||{})){if(v==null||v===false)continue;if(k==='class')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='html')e.innerHTML=v;else e.setAttribute(k,v===true?'':v)}for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)))}return e}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const fdate=s=>{if(!s)return'';const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s);return m?`${m[3]}/${m[2]}/${m[1]}`:s};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function toast(msg){const t=h('div',{class:'toast'},msg);document.body.append(t);setTimeout(()=>t.remove(),2600)}
+function dialog(msg,{input=false,ok='OK',cancel='Annuler',value=''}={}){return new Promise(res=>{let inp;const close=v=>{m.remove();res(v)};const m=h('div',{class:'modal',onclick:e=>{if(e.target===m)close(null)}},h('div',{},h('p',{},msg),input?h('div',{class:'inp'},inp=h('input',{value,onkeydown:e=>{if(e.key==='Enter')close(inp.value)}})):null,h('div',{class:'acts'},cancel?h('button',{class:'btn',onclick:()=>close(null)},cancel):null,h('button',{class:'btn pri',onclick:()=>close(input?inp.value:true)},ok))));document.body.append(m);(inp||m.querySelector('.pri')).focus()})}
+const isEmpty=v=>v==null||v===''||(Array.isArray(v)&&!v.length)||(typeof v==='object'&&!Array.isArray(v)&&(v.s?!v.s.length&&!(v.t||[]).length:!Object.values(v).some(x=>Array.isArray(x)?x.length:x)));
+const tableFilled=v=>(v||[]).some(r=>Object.values(r).some(x=>x!==''&&x!=null));
+
+/* ============ Dessin (croquis + signature) ============ */
+function paint(ctx,W,H,st,grid){
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+ if(grid){const n=24,c=W/n;ctx.strokeStyle='#dde3ea';ctx.lineWidth=Math.max(1,W/1200);for(let x=0;x<=W+1;x+=c){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}for(let y=0;y<=H+1;y+=c){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+  const ax=W-c*1.5,ay=c*0.6;ctx.fillStyle='#14202e';ctx.font=`700 ${c*0.8}px Inter,sans-serif`;ctx.textAlign='center';ctx.fillText('N',ax,ay+c*0.8);ctx.beginPath();ctx.moveTo(ax,ay+c);ctx.lineTo(ax,ay+c*2.4);ctx.lineWidth=W/500;ctx.strokeStyle='#14202e';ctx.stroke();ctx.beginPath();ctx.moveTo(ax-c*.3,ay+c*1.35);ctx.lineTo(ax,ay+c);ctx.lineTo(ax+c*.3,ay+c*1.35);ctx.stroke()}
+ ctx.lineCap='round';ctx.lineJoin='round';
+ for(const s of st.s||[]){ctx.strokeStyle=s.c;ctx.lineWidth=s.w*W;ctx.beginPath();s.p.forEach(([x,y],i)=>i?ctx.lineTo(x*W,y*H):ctx.moveTo(x*W,y*H));if(s.p.length===1)ctx.lineTo(s.p[0][0]*W+.1,s.p[0][1]*H);ctx.stroke()}
+ ctx.textAlign='left';for(const t of st.t||[]){ctx.fillStyle=t.c;ctx.font=`600 ${W*0.028}px Inter,sans-serif`;ctx.fillText(t.v,t.x*W,t.y*H)}
+}
+function padImage(st,grid,ratio){const c=document.createElement('canvas');c.width=1200;c.height=Math.round(1200*ratio);paint(c.getContext('2d'),c.width,c.height,st||{},grid);return c.toDataURL('image/png')}
+function makePad(st,onChange,{grid=true,ratio=0.7,tools=true}={}){
+ st.s=st.s||[];st.t=st.t||[];
+ const cv=h('canvas',{class:'pad'});let tool='pen',color='#14202e',cur=null;const hist=[];const dpr=Math.min(window.devicePixelRatio||1,2);
+ const draw=()=>paint(cv.getContext('2d'),cv.width,cv.height,st,grid);
+ const size=()=>{const w=cv.clientWidth;if(!w)return;cv.width=Math.round(w*dpr);cv.height=Math.round(w*ratio*dpr);cv.style.height=w*ratio+'px';draw()};
+ const ro=new ResizeObserver(size);ro.observe(cv);
+ const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
+ const erase=([x,y])=>{const d=0.025;const b=st.s.length+st.t.length;st.s=st.s.filter(s=>!s.p.some(([a,c])=>Math.hypot(a-x,(c-y)*ratio)<d));st.t=st.t.filter(t=>Math.hypot(t.x-x,(t.y-y)*ratio)>0.04);if(st.s.length+st.t.length!==b)draw()};
+ cv.addEventListener('pointerdown',async e=>{e.preventDefault();const p=pos(e);
+  if(tool==='text'){const v=await dialog('Texte à placer sur le croquis',{input:true,ok:'Placer'});if(v){st.t.push({x:p[0],y:p[1],v,c:color});hist.push('t');draw();onChange()}return}
+  cv.setPointerCapture(e.pointerId);
+  if(tool==='erase'){cur='erase';erase(p);return}
+  cur={c:color,w:grid?0.004:0.006,p:[p]};st.s.push(cur);hist.push('s');draw()});
+ cv.addEventListener('pointermove',e=>{if(!cur)return;const p=pos(e);if(cur==='erase')return erase(p);cur.p.push([+p[0].toFixed(4),+p[1].toFixed(4)]);draw()});
+ const end=()=>{if(cur){cur=null;onChange()}};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+ const btns=[];const tb=(lab,fn,key)=>{const b=h('button',{type:'button',class:'chip','aria-pressed':String(key===tool+color||key===tool),onclick:()=>{fn();btns.forEach(x=>x.b.setAttribute('aria-pressed',String(x.k===tool+color||x.k===tool)))}},lab);btns.push({b,k:key});return b};
+ const dot=c=>h('span',{class:'dot',style:`background:${c}`});
+ const bar=h('div',{class:'tools'},
+  tools?[tb([dot('#14202e'),'Noir'],()=>{tool='pen';color='#14202e'},'pen#14202e'),tb([dot('#1d5fd1'),'Bleu'],()=>{tool='pen';color='#1d5fd1'},'pen#1d5fd1'),tb([dot('#d0342c'),'Rouge'],()=>{tool='pen';color='#d0342c'},'pen#d0342c'),tb('Aa Texte',()=>{tool='text'},'text'),tb('Gomme',()=>{tool='erase'},'erase')]:null,
+  h('button',{type:'button',class:'chip',onclick:()=>{const k=hist.pop();if(k==='t'||(!k&&!st.s.length))st.t.pop();else st.s.pop();draw();onChange()}},'↶ Annuler'),
+  h('button',{type:'button',class:'chip',onclick:async()=>{if(await dialog('Tout effacer ?',{ok:'Effacer'})){st.s=[];st.t=[];draw();onChange()}}},'Tout effacer'));
+ return h('div',{},bar,cv);
+}
+
+/* ============ Photos ============ */
+function compress(file){return new Promise(res=>{const url=URL.createObjectURL(file);const img=new Image();img.onload=()=>{const m=1400,k=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',0.72))};img.onerror=()=>{URL.revokeObjectURL(url);res(null)};img.src=url})}
+
+/* ============ État ============ */
+const params=new URLSearchParams(location.search);
+const APP=(params.get('app')||location.hash.replace('#','')||'').toLowerCase();
+const ONLY=SCHEMAS[APP]?APP:null;
+let list=[],cur=null,saveT=null,reg=[];
+const root=$('#app');
+function setAcc(c,c2){const st=document.documentElement.style;st.setProperty('--acc',c);st.setProperty('--acc2',c2||'#06506f');const m=document.querySelector('meta[name=theme-color]');if(m)m.content=c}
+const LOGO_URLS=['https://www.aquitainenergie.fr/templates/captain/img/interface/logo_trans.png'];
+function logo(cls){const box=h('span',{class:cls||'logo'});let i=0;const im=h('img',{alt:'Aquitaine Énergie',src:LOGO_URLS[0]});im.onerror=()=>{i++;if(i<LOGO_URLS.length)im.src=LOGO_URLS[i];else box.replaceChildren(h('b',{},'AQUITAINE ',h('i',{},'ÉNERGIE')))};box.append(im);return box}
+function save(){if(!cur)return;const o=cur;o.updated=Date.now();clearTimeout(saveT);const s=$('#saved');if(s)s.textContent='…';saveT=setTimeout(async()=>{await dbPut(o);const s=$('#saved');if(s)s.textContent='Enregistré ✓';autoSend(o)},350)}
+function progress(o){const sc=SCHEMAS[o.type];let t=0,f=0;for(const s of sc.sections){if(s.show&&!s.show(o.d))continue;for(const x of s.fields){if(['info','calc','sign','btn','photos','sketch'].includes(x.t)||x.show&&!x.show(o.d))continue;t++;const v=o.d[x.k];if(x.t==='table'?tableFilled(v):!isEmpty(v))f++}}return t?Math.round(f/t*100):0}
+
+/* ============ Accueil ============ */
+async function home(){
+ if(cur){clearTimeout(saveT);await dbPut(cur)}
+ cur=null;reg=[];setAcc(VT.color,VT.color2);
+ list=(await dbAll()).sort((a,b)=>b.updated-a.updated);
+ const poses=await fichesPoseLocales();
+ const st=o=>o.d.statut||'Visite à compléter';
+ root.replaceChildren(
+  h('header',{class:'hhead'},logo('hl'),h('div',{class:'tx'},h('h1',{},'Visites techniques'),h('small',{},`Connecté : ${settings.tech||'—'} · matériel pour la pose`))),
+  h('div',{class:'home'},
+   h('div',{class:'hero'},
+    h('label',{class:'new pac',role:'button'},h('small',{},'Reprendre une fiche de pose'),h('strong',{},'Depuis le commercial'),h('span',{},'Fichier .json exporté de l’appli Fiches de pose : tout est pré-rempli'),h('input',{type:'file',accept:'.json,application/json',style:'position:absolute;inset:0;opacity:0;cursor:pointer','aria-label':'Choisir une fiche de pose (.json)',onchange:importer})),
+    h('button',{class:'new vt',onclick:()=>create()},h('small',{},'Nouvelle visite'),h('strong',{},'Visite vierge'),h('span',{},'Pack RO air/eau · Pack RR air/air · ballon thermo'))),
+   poses.length?h('section',{class:'list'},h('h3',{},'Fiches de pose sur cet appareil'),poses.map(p=>h('div',{class:'item pac',role:'button',tabindex:'0',onclick:()=>reprendre(p),onkeydown:e=>{if(e.key==='Enter')reprendre(p)}},h('span',{class:'tag pac'},'POSE'),h('div',{class:'main'},h('div',{class:'nm'},p.d.nom||'Client sans nom'),h('div',{class:'meta'},[p.d.commune,p.d.commercial,p.d.devis&&'devis '+p.d.devis].filter(Boolean).join(' · '))),h('span',{class:'link'},'Reprendre ›')))):null,
+   h('section',{class:'list'},h('h3',{},'Mes visites techniques'),
+    list.length?list.map(o=>{const p=progress(o);return h('div',{class:'item vt',role:'button',tabindex:'0',onclick:()=>open(o),onkeydown:e=>{if(e.key==='Enter')open(o)}},
+      h('span',{class:'tag vt'},'VT'),
+      h('div',{class:'main'},h('div',{class:'nm'},o.d.nom||'Client sans nom'),h('div',{class:'meta'},[o.d.commune,o.d.devis&&'devis '+o.d.devis,st(o),'modifiée le '+new Date(o.updated).toLocaleDateString('fr-FR')].filter(Boolean).join(' · ')),h('div',{class:'bar'},h('i',{style:`width:${p}%`}))),
+      h('button',{class:'link del','aria-label':'Supprimer',onclick:async e=>{e.stopPropagation();if(await dialog(`Supprimer la visite « ${o.d.nom||'sans nom'} » ? C’est définitif.`,{ok:'Supprimer'})){await dbDel(o.id);home()}}},'Supprimer'))}):h('div',{class:'empty'},'Aucune visite pour l’instant. Reprenez la fiche de pose du commercial ou commencez une visite vierge.')),
+   h('div',{class:'foot'},
+    h('button',{class:'btn',onclick:reglages},'Compte'),
+    h('label',{class:'btn'},'Importer une visite (.json)',h('input',{type:'file',accept:'.json,application/json',onchange:importer}))),
+   h('p',{class:'small'},'Les visites sont enregistrées automatiquement sur cet appareil, même sans réseau. Pour transmettre : ouvrez une visite puis « Aperçu & PDF ». Pour reprendre le travail d’un commercial : il exporte sa fiche de pose (.json) et vous l’envoie (mail, WhatsApp), puis « Reprendre une fiche de pose ».')));
+ window.scrollTo(0,0);
+}
+function fichesPoseLocales(){return new Promise(res=>{try{const r=indexedDB.open('ae-fiches-pose');let fresh=false;r.onupgradeneeded=()=>{fresh=true};r.onsuccess=()=>{const db2=r.result;if(fresh||!db2.objectStoreNames.contains('dossiers')){db2.close();if(fresh)try{indexedDB.deleteDatabase('ae-fiches-pose')}catch(e){}return res([])}try{const q=db2.transaction('dossiers','readonly').objectStore('dossiers').getAll();q.onsuccess=()=>{db2.close();res((q.result||[]).filter(o=>o.type==='pac').sort((a,b)=>b.updated-a.updated))};q.onerror=()=>{db2.close();res([])}}catch(e){db2.close();res([])}};r.onerror=()=>res([])}catch(e){res([])}})}
+async function reglages(){
+ const ok=await dialog(`Connecté : ${settings.tech||'—'}. Se déconnecter de l’appli sur cet appareil ? Les visites enregistrées restent sur l’appareil.`,{ok:'Se déconnecter'});
+ if(ok){settings.code='';saveSettings();login()}
+}
+async function reprendre(p){const o={id:uid(),type:'vt',created:Date.now(),updated:Date.now(),d:{...fromFichePose(p),tech:settings.tech||'',date_vt:today(),statut:'Visite à compléter'}};await dbPut(o);toast('Fiche de pose reprise : vérifiez et complétez');open(o)}
+async function importer(e){const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(!o||!o.d)throw 0;if(o.type==='vt'){o.id=uid();o.updated=Date.now();await dbPut(o);toast('Visite importée');return home()}if(o.type==='pac')return reprendre(o);if(o.type==='pv'){toast('Fiche photovoltaïque : cette appli est réservée aux PAC et ballons');return}throw 0}catch(err){toast('Fichier non reconnu')}finally{e.target.value=''}}
+async function create(){const o={id:uid(),type:'vt',created:Date.now(),updated:Date.now(),d:{tech:settings.tech||'',date_vt:today(),statut:'Visite à compléter'}};await dbPut(o);open(o)}
+
+/* ============ Formulaire ============ */
+function open(o){
+ cur=o;reg=[];const sc=SCHEMAS[o.type];setAcc(sc.color,sc.color2);const d=o.d;
+ const ch=()=>{save();refresh()};
+ const secs=sc.sections.map(s=>renderSection(s,d,ch));
+ root.replaceChildren(
+  h('header',{class:'top'},h('button',{class:'tbtn',onclick:home,'aria-label':'Retour aux visites'},'‹ Visites'),logo(),
+   h('div',{class:'grow'},h('div',{class:'brand'},sc.title.toUpperCase()),h('h1',{id:'tname'},d.nom||'Nouveau client')),h('span',{class:'saved',id:'saved'},'Enregistré ✓')),
+  h('nav',{class:'nav',id:'nav'},sc.sections.map(s=>{const a=h('a',{href:'#',onclick:e=>{e.preventDefault();const el=$('#s-'+s.id);el.classList.remove('closed');el.scrollIntoView({behavior:'smooth'})}},s.n!==''?h('b',{},s.n+' '):null,s.title);reg.push({el:a,show:s.show});return a})),
+  h('main',{},secs),
+  h('div',{class:'act'},h('button',{class:'btn pri',onclick:()=>preview()},'Aperçu & PDF'),h('button',{class:'btn',onclick:exporter},'Exporter (.json)')));
+ refresh();window.scrollTo(0,0);
+ const fit=()=>{const t=$('.top'),n=$('#nav');if(t&&n)n.style.top=t.offsetHeight+'px'};fit();setTimeout(fit,300);
+}
+addEventListener('resize',()=>{const t=$('.top'),n=$('#nav');if(t&&n)n.style.top=t.offsetHeight+'px'});
+function refresh(){if(!cur)return;const d=cur.d;for(const r of reg){if(r.show)r.el.hidden=!r.show(d);if(r.calc)r.calc();if(r.prog)r.prog()}const tn=$('#tname');if(tn)tn.textContent=d.nom||'Nouveau client'}
+function renderSection(s,d,ch){
+ const prog=h('span',{class:'p'});
+ const body=h('div',{class:'sb'},s.fields.map(f=>renderField(f,d,ch)));
+ const el=h('section',{class:'sec '+(s.cls||''),id:'s-'+s.id},
+  h('div',{class:'sh',onclick:()=>el.classList.toggle('closed')},s.n!==''?h('span',{class:'n'},s.n):null,h('h2',{},s.title),s.nd?h('span',{class:'nd',title:'Sert à la note de dimensionnement'},'ND'):null,prog,h('span',{class:'car'},'▾')),body);
+ reg.push({el,show:s.show,prog:()=>{let t=0,f=0;for(const x of s.fields){if(['info','calc','sign','sketch','photos','btn'].includes(x.t)||x.show&&!x.show(d))continue;t++;const v=d[x.k];if(x.t==='table'?tableFilled(v):!isEmpty(v))f++}prog.textContent=t?`${f}/${t}`:''}});
+ return el;
+}
+function inputBox(f,val,onIn){
+ const listId=f.list?'dl-'+f.k:null;
+ const i=h('input',{type:f.type||(f.num?'text':'text'),inputmode:f.num?'decimal':(f.im||(f.type==='tel'?'tel':f.type==='email'?'email':null)),autocomplete:'off',value:val??'',list:listId,'aria-label':f.l,oninput:e=>onIn(e.target.value)});
+ if(f.type==='tel')i.type='tel';if(f.type==='email')i.type='email';
+ return h('div',{class:'inp'},i,f.unit||f.u?h('span',{class:'u'},f.unit||f.u):null,listId?h('datalist',{id:listId},f.list.map(v=>h('option',{value:v}))):null);
+}
+function renderField(f,d,ch){
+ let el;const w='f '+({h:'h',t:'t',f:''}[(f.w||'').split(' ')[0]]||'')+((f.w||'').includes('k')?' k':'');
+ const lab=()=>[h('span',{class:'lab'},f.l),f.hint?h('span',{class:'hint'},f.hint):null];
+ if(f.t==='info')el=h('div',{class:'info',html:f.html});
+ else if(f.t==='text')el=h('div',{class:w},h('label',{},lab(),inputBox(f,d[f.k],v=>{d[f.k]=v;ch()})));
+ else if(f.t==='area')el=h('div',{class:'f'},h('label',{},lab(),h('textarea',{oninput:e=>{d[f.k]=e.target.value;ch()}},d[f.k]||'')));
+ else if(f.t==='radio'||f.t==='check'){
+  const multi=f.t==='check';const bs=f.opts.map(o=>h('button',{type:'button',class:'chip'+(multi?'':' r'),'aria-pressed':String(multi?has(d,f.k,o):d[f.k]===o),onclick:()=>{if(multi){const a=new Set(d[f.k]||[]);a.has(o)?a.delete(o):a.add(o);d[f.k]=f.opts.filter(x=>a.has(x))}else d[f.k]=d[f.k]===o?'':o;bs.forEach((b,i)=>b.setAttribute('aria-pressed',String(multi?has(d,f.k,f.opts[i]):d[f.k]===f.opts[i])));ch()}},o));
+  el=h('div',{class:'f',role:'group','aria-label':f.l},lab(),h('div',{class:'chips'},bs));
+ }
+ else if(f.t==='calc'){el=h('div',{class:'calc'});reg.push({calc:()=>{const r=f.f(d);el.hidden=!r;if(r){el.className='calc '+(r.cls||'');el.replaceChildren(h('span',{},f.l+' : '),h('b',{},r.v),r.m?h('div',{style:'font-size:13px;margin-top:2px'},r.m):null)}}})}
+ else if(f.t==='btn')el=h('div',{class:'f'},h('button',{type:'button',class:'btn pri',onclick:async()=>{await f.run(d);save();const y=scrollY;open(cur);requestAnimationFrame(()=>scrollTo(0,y))}},f.l),f.hint?h('span',{class:'hint',style:'margin-top:8px'},f.hint):null);
+ else if(f.t==='table')el=renderTable(f,d,ch);
+ else if(f.t==='photos')el=renderPhotos(f,d,ch);
+ else if(f.t==='sketch'){d[f.k]=d[f.k]||{s:[],t:[]};el=h('div',{class:'f'},h('div',{class:'leg'},f.legend),makePad(d[f.k],ch,{grid:true,ratio:0.72}))}
+ else if(f.t==='sign'){d[f.k]=d[f.k]||{s:[],t:[]};el=h('div',{class:'f h'},h('span',{class:'lab'},f.l),makePad(d[f.k],ch,{grid:false,ratio:0.45,tools:false}))}
+ if(f.show)reg.push({el,show:f.show});
+ return el;
+}
+function renderTable(f,d,ch){
+ const fixed=Array.isArray(f.rows);
+ if(!Array.isArray(d[f.k])){d[f.k]=fixed?f.rows.map(()=>({})):Array.from({length:f.rows},()=>({}))}
+ if(fixed)while(d[f.k].length<f.rows.length)d[f.k].push({});
+ const box=h('div',{class:'rows'});
+ const cell=(r,c,i)=>h('div',{},h('label',{},c.l),c.o
+   ?h('div',{class:'inp'},h('select',{'aria-label':c.l,onchange:e=>{r[c.k]=e.target.value;ch()}},h('option',{value:''},'—'),c.o.map(o=>h('option',{value:o,selected:r[c.k]===o},o))))
+   :inputBox({...c,k:f.k+i+c.k,unit:c.u},r[c.k],v=>{r[c.k]=v;ch()}));
+ const draw=()=>{
+  const rows=d[f.k].map((r,i)=>h('div',{class:'row'},
+   h('div',{class:'rt'},h('span',{},fixed?f.rows[i]:`${f.cols[0].l} ${i+1}`),fixed?null:h('button',{type:'button',class:'link del',onclick:()=>{d[f.k].splice(i,1);draw();ch()}},'Retirer')),
+   f.cols.map(c=>cell(r,c,i))));
+  const add=fixed?null:h('button',{type:'button',class:'btn',onclick:()=>{d[f.k].push({});draw();ch()}},'+ Ajouter une ligne');
+  box.replaceChildren(...rows,...(add?[add]:[]));
+ };
+ draw();
+ return h('div',{class:'f'},h('span',{class:'lab'},f.l),box);
+}
+function renderPhotos(f,d,ch){
+ d[f.k]=d[f.k]||{};const P=d[f.k];
+ const wrap=h('div',{class:'f'});
+ const draw=()=>wrap.replaceChildren(...f.items.map(it=>{const a=P[it]||[];return h('div',{class:'ph'},
+  h('div',{class:'pt'},h('span',{},a.length?h('b',{class:'ok'},'✓ '):'☐ ',it),h('label',{class:'addp'},'📷 Ajouter',h('input',{type:'file',accept:'image/*',multiple:true,'aria-label':'Ajouter une photo : '+it,onchange:async e=>{const fs=[...e.target.files];if(!fs.length)return;toast('Photo en cours d’ajout…');for(const fi of fs){const u=await compress(fi);if(u)(P[it]=P[it]||[]).push(u)}draw();ch()}}))),
+  a.length?h('div',{class:'thumbs'},a.map((u,i)=>h('div',{},h('img',{src:u,alt:it}),h('button',{type:'button','aria-label':'Supprimer la photo',onclick:()=>{a.splice(i,1);draw();ch()}},'×')))):null)}));
+ draw();return wrap;
+}
+function exporter(){if(!cur)return;const name=`Visite technique ${cur.d.nom||'client'} ${today()}.json`.replace(/[^\p{L}\p{N} ._-]/gu,'');try{const b=new Blob([JSON.stringify(cur)],{type:'application/json'});const a=h('a',{href:URL.createObjectURL(b),download:name});document.body.append(a);a.click();a.remove();toast('Fichier exporté : '+name)}catch(e){toast('Export impossible ici')}}
+
+/* ============ Aperçu / PDF ============ */
+function valText(f,v){if(f.t==='check')return v.join(' · ');if(f.type==='date')return fdate(v);return v+(f.unit&&v!==''?' '+f.unit:'')}
+function buildSheet(o){
+ const sc=SCHEMAS[o.type],d=o.d;const missing=[];
+ const parts=[];
+ for(const s of sc.sections){
+  if(s.show&&!s.show(d))continue;const rows=[],blocks=[];
+  for(const f of s.fields){
+   if(f.show&&!f.show(d))continue;const v=d[f.k];
+   if(['text','radio','check','area'].includes(f.t)){if(isEmpty(v)){if(s.nd)missing.push(f.l);continue}rows.push(`<div class="${f.t==='area'||f.w==='f'?'w':''}"><span>${esc(f.l)}</span><b>${esc(valText(f,v)).replace(/\n/g,'<br>')}</b></div>`)}
+   else if(f.t==='calc'){const r=f.f(d);if(r)rows.push(`<div><span>${esc(f.l)}</span><b>${esc(r.v)}</b></div>`)}
+   else if(f.t==='table'&&tableFilled(v)){const fixed=Array.isArray(f.rows);blocks.push(`<table><tr>${fixed?'<th></th>':''}${f.cols.map(c=>`<th>${esc(c.l)}${c.u?' ('+esc(c.u)+')':''}</th>`).join('')}</tr>${v.map((r,i)=>Object.values(r).some(x=>x)?`<tr>${fixed?`<th>${esc(f.rows[i])}</th>`:''}${f.cols.map(c=>`<td>${esc(r[c.k]||'')}</td>`).join('')}</tr>`:'').join('')}</table>`)}
+   else if(f.t==='photos'){const fig=[];for(const it of f.items)for(const u of (v||{})[it]||[])fig.push(`<figure><img src="${u}" alt=""><figcaption>${esc(it)}</figcaption></figure>`);const manq=f.k==='photos_com'?[]:f.items.filter(it=>it!=='Autres photos'&&!((v||{})[it]||[]).length);if(fig.length)blocks.push(`<div class="pimgs">${fig.join('')}</div>`);if(manq.length)rows.push(`<div class="w"><span>Photos manquantes</span><b>${esc(manq.join(' · '))}</b></div>`)}
+   else if(f.t==='sketch'&&v&&(v.s.length||v.t.length))blocks.push(`<img class="psk" src="${padImage(v,true,0.72)}" alt="Croquis">`);
+  }
+  if(s.id==='fin'){const sig=k=>d[k]&&d[k].s&&d[k].s.length?`<img src="${padImage(d[k],false,0.45)}" alt="">`:'';blocks.push(`<div class="sigs"><div>Technicien${d.tech?' — '+esc(d.tech):''}${sig('sig_tech')}</div><div>Date de visite : ${esc(fdate(d.date_vt))}</div><div>Pose prévue : ${esc(fdate(d.date_pose)||'—')}</div></div>`)}
+  if(!rows.length&&!blocks.length)continue;
+  if(s.id==='dossier')continue;
+  parts.push(`<section class="ps ${s.cls||''}"><h3>${s.n!==''&&typeof s.n==='number'?s.n+' · ':''}${esc(s.title)}${s.nd?'<em>ND</em>':''}</h3>${rows.length?`<div class="pg">${rows.join('')}</div>`:''}${blocks.join('')}</section>`);
+ }
+ const projet=o.type==='vt'?[(d.packs||[]).join(' + '),isBT(d)&&d.ballon_vol?`ballon ${d.ballon_vol} L`:'',d.statut].filter(Boolean).join(' · '):o.type==='pac'?[(d.packs||[]).join(' + '),has(d,'packs',BT)&&d.ballon_vol?`ballon ${d.ballon_vol} L`:''].filter(Boolean).join(' · '):[d.projet,d.batterie==='Oui'?`batterie${d.bat_cap?' '+d.bat_cap+' kWh':''}`:'',d.puissance?d.puissance+' kWc':(num(d.pan_wc)&&num(d.pan_nb)?fr(num(d.pan_wc)*num(d.pan_nb)/1000,2)+' kWc':'')].filter(Boolean).join(' · ');
+ const html=`<div class="sheet"><div class="hd"><div><div class="plogo"></div><h2>${esc(sc.title)}</h2><div class="s">${esc(sc.sub)}</div>${projet?`<div style="margin-top:6px;font-weight:600">${esc(projet)}</div>`:''}</div><div class="kv">Client : <b>${esc(d.nom||'—')}</b><br>${esc(d.commune||'')}<br>Technicien : ${esc(d.tech||'—')}<br>Commercial : ${esc(d.commercial||'—')}<br>N° devis : ${esc(d.devis||'—')}<br>Visite technique : ${esc(fdate(d.date_vt)||'—')} · Pose : ${esc(fdate(d.date_pose)||'—')}</div></div>${missing.length?`<div class="miss"><b>${missing.length} champ${missing.length>1?'s':''} ND non renseigné${missing.length>1?'s':''}</b> (note de dimensionnement) : ${esc(missing.slice(0,14).join(', '))}${missing.length>14?'…':''}</div>`:''}${parts.join('')}<div class="pf">Aquitaine Énergie — ${esc(sc.title.toLowerCase())} · à joindre au dossier client et à la commande de matériel · contact@aquitainenergie.fr · 06 98 88 64 15</div></div>`;
+ return html}
+function preview(){
+ const o=cur,sc=SCHEMAS[o.type],d=o.d;const html=buildSheet(o);
+ const resume=textSummary(o);
+ root.replaceChildren(
+  h('header',{class:'top'},h('button',{class:'tbtn',onclick:()=>open(o)},'‹ Modifier'),h('div',{class:'grow'},h('div',{class:'brand'},'APERÇU'),h('h1',{},d.nom||'Fiche'))),
+  h('div',{class:'prev'},(()=>{const x=h('div',{html});const pl=x.querySelector('.plogo');if(pl)pl.append(logo('pl'));return x})(),
+   h('p',{class:'small noprint'},'Pour envoyer la visite avec les photos : « Imprimer / PDF » → « Enregistrer en PDF », puis joindre le PDF au mail ou WhatsApp. La liste de matériel figure en section 8.')),
+  h('div',{class:'act'},
+   h('button',{class:'btn pri',onclick:()=>{try{window.print()}catch(e){toast('Impression bloquée ici : ouvrez l’appli depuis son lien.')}}},'Imprimer / PDF'),
+   h('button',{class:'btn',onclick:async()=>{const subj=`${sc.title} — ${d.nom||'client'}${d.devis?' — devis '+d.devis:''}`;if(navigator.share){try{await navigator.share({title:subj,text:resume});return}catch(e){if(e.name==='AbortError')return}}location.href=`mailto:${encodeURIComponent(settings.email||'')}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(resume.slice(0,1800))}`}},'Envoyer le résumé'),
+   h('button',{class:'btn',onclick:async()=>{try{await navigator.clipboard.writeText(resume);toast('Résumé copié')}catch(e){toast('Copie impossible')}}},'Copier'),h('button',{class:'btn',onclick:async()=>{const t=matText(d);try{await navigator.clipboard.writeText(t);toast('Liste de matériel copiée')}catch(e){toast('Copie impossible')}}},'Copier la liste de matériel')));
+ window.scrollTo(0,0);
+}
+function matText(d){const r=(d.materiel||[]).filter(x=>x.des);if(!r.length)return'Aucun matériel listé.';return[`MATÉRIEL — ${d.nom||'client'}${d.devis?' — devis '+d.devis:''}`,...r.map(x=>`• ${x.q||'?'} ${x.u||'u'} — ${x.des}${x.fou?' ('+x.fou+')':''}${x.st&&x.st!=='À commander'?' ['+x.st+']':''}`)].join('\n')}
+function textSummary(o){const sc=SCHEMAS[o.type],d=o.d;const L=[`${sc.title.toUpperCase()} — AQUITAINE ÉNERGIE`];
+ for(const s of sc.sections){if(s.show&&!s.show(d))continue;const r=[];for(const f of s.fields){if(f.show&&!f.show(d))continue;const v=d[f.k];
+  if(['text','radio','check','area'].includes(f.t)&&!isEmpty(v))r.push(`${f.l} : ${valText(f,v)}`);
+  else if(f.t==='calc'){const c=f.f(d);if(c)r.push(`${f.l} : ${c.v}`)}
+  else if(f.t==='table'&&tableFilled(v))v.forEach((x,i)=>{const t=f.cols.map(c=>x[c.k]?`${c.l} ${x[c.k]}${c.u?' '+c.u:''}`:'').filter(Boolean).join(', ');if(t)r.push(`• ${Array.isArray(f.rows)?f.rows[i]:'Ligne '+(i+1)} : ${t}`)});
+  else if(f.t==='photos'){const n=Object.values(v||{}).reduce((a,b)=>a+b.length,0);if(n)r.push(`${n} photo(s) — voir le PDF`)}}
+  if(r.length)L.push('',`[${s.n!==''&&typeof s.n==='number'?s.n+'. ':''}${s.title}]`,...r)}
+ return L.join('\n')}
+
+/* ============ Connexion & envoi au bureau ============ */
+const API='https://script.google.com/macros/s/AKfycbwOjrwNLY1gYKzgF95GNwpMcn8FEm2U-ozmoHUEcPAmmUELzc-sdXCc139L78CIbHWYKQ/exec';
+const READY=['Prêt pour commande','Prêt pour la pose'];
+const sending=new Set();
+async function api(body){const r=await fetch(API,{method:'POST',body:JSON.stringify(body)});const j=await r.json();if(!j.ok)throw new Error(j.err||'Erreur serveur');return j}
+function login(){
+ cur=null;setAcc(VT.color,VT.color2);let inp,err,btn;
+ const go=async()=>{const c=inp.value.trim().toUpperCase();if(!c)return;btn.disabled=true;err.textContent='Vérification…';try{const j=await api({action:'login',code:c});settings.code=c;settings.tech=j.nom;saveSettings();toast('Bienvenue '+j.nom);home()}catch(e){err.textContent=navigator.onLine?(e.message||'Code refusé'):'Pas de réseau : la première connexion demande Internet.'}finally{btn.disabled=false}};
+ root.replaceChildren(
+  h('header',{class:'hhead'},logo('hl'),h('div',{class:'tx'},h('h1',{},'Visites techniques'),h('small',{},'Accès réservé'))),
+  h('div',{class:'login'},h('div',{class:'card'},h('h2',{},'Connexion'),h('p',{},'Saisissez votre code d’accès personnel.'),
+   h('div',{class:'inp'},inp=h('input',{autocomplete:'off',autocapitalize:'characters','aria-label':'Code d’accès',placeholder:'ex. ABC-1234',onkeydown:e=>{if(e.key==='Enter')go()}})),
+   h('div',{style:'margin-top:12px'},btn=h('button',{class:'btn pri',onclick:go},'Se connecter')),err=h('p',{class:'err',role:'status'}))));
+ inp.focus();
+}
+function loadScript(src){return new Promise((res,rej)=>{if(document.querySelector(`script[src="${src}"]`))return res();const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Bibliothèque PDF indisponible'));document.head.append(s)})}
+async function makePdf(o){
+ await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+ await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+ const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
+ const box=document.createElement('div');box.style.cssText='position:fixed;left:-12000px;top:0;width:760px;background:#fff';
+ box.innerHTML=buildSheet(o);const pl=box.querySelector('.plogo');if(pl)pl.innerHTML='<b style="font:700 22px/1 \'Barlow Condensed\',sans-serif;color:#0a7fb3">AQUITAINE <i style="font-style:normal;color:#3d8b25">ÉNERGIE</i></b>';
+ document.body.append(box);
+ try{
+  const sheet=box.querySelector('.sheet');sheet.style.boxShadow='none';sheet.style.borderRadius='0';
+  const W=190,M=10,B=287;let y=M;
+  const put=(c,sy,sh)=>{const s=document.createElement('canvas');s.width=c.width;s.height=sh;const g=s.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,s.width,sh);g.drawImage(c,0,sy,c.width,sh,0,0,c.width,sh);const hh=sh*W/c.width;if(y+hh>B){pdf.addPage();y=M}pdf.addImage(s.toDataURL('image/jpeg',0.82),'JPEG',M,y,W,hh);y+=hh+2.5};
+  for(const el of [...sheet.children]){
+   const c=await window.html2canvas(el,{scale:1.5,backgroundColor:'#ffffff',logging:false,useCORS:true});
+   if(!c.width||!c.height)continue;
+   const h=c.height*W/c.width;
+   if(h<=B-M)put(c,0,c.height);
+   else{const step=Math.floor(c.width*(B-M)/W);let sy=0;if(y>M){pdf.addPage();y=M}while(sy<c.height){const sh=Math.min(step,c.height-sy);put(c,sy,sh);sy+=sh}}
+  }
+  return pdf.output('datauristring').split(',')[1];
+ }finally{box.remove()}
+}
+async function sendVisit(o,manual){
+ if(!settings.code){if(manual)toast('Connectez-vous d’abord');return}
+ if(sending.has(o.id))return;sending.add(o.id);
+ const d=o.d;const statut=d.statut||'Prêt pour commande';
+ if(manual)toast('Préparation du PDF et envoi au bureau…');
+ try{
+  if(!navigator.onLine)throw new Error('Pas de réseau');
+  const b64=await makePdf(o);
+  await api({action:'send',code:settings.code,client:d.nom||'Client sans nom',commune:d.commune||'',devis:d.devis||'',statut,pose:fdate(d.date_pose)||'',materiel:matText(d),pdf:b64,json:JSON.stringify(o)});
+  d.envoi={ok:true,date:Date.now(),statut};toast('✓ Visite envoyée au bureau');
+ }catch(e){
+  d.envoi={ok:false,date:Date.now(),statut,err:navigator.onLine?('Échec : '+(e.message||e)+' — nouvel essai automatique plus tard.'):'Pas de réseau : envoi automatique dès le retour du réseau.'};
+  toast(navigator.onLine?'Envoi impossible pour l’instant, nouvel essai automatique':'Pas de réseau : la visite partira dès le retour du réseau');
+ }finally{
+  sending.delete(o.id);o.updated=Date.now();await dbPut(o);if(cur&&cur.id===o.id)refresh();
+ }
+}
+function autoSend(o){const d=o.d;if(READY.includes(d.statut)&&!(d.envoi&&d.envoi.ok&&d.envoi.statut===d.statut))sendVisit(o)}
+async function retryPending(){if(!navigator.onLine||!settings.code)return;for(const o of await dbAll()){const d=o.d;if(READY.includes(d.statut)&&d.envoi&&!d.envoi.ok)await sendVisit(o)}}
+addEventListener('online',retryPending);setInterval(retryPending,5*60*1000);
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* ============ Démarrage ============ */
+openDB().then(()=>{if(settings.code){home();setTimeout(retryPending,1500)}else login()});
+}
+</script>
+</body>
+</html>
