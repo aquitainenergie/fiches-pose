@@ -543,6 +543,12 @@ const SETK='ae-fiches-reglages';
 let settings={commercial:'',email:''};
 try{Object.assign(settings,JSON.parse(localStorage.getItem(SETK)||'{}'))}catch(e){}
 const saveSettings=()=>{try{localStorage.setItem(SETK,JSON.stringify(settings))}catch(e){}};
+/* ============ Statistiques d'utilisation ============ */
+const STATU='https://docs.google.com/forms/d/e/1FAIpQLSe18Xv1hzgQsfNMUsg5bhDdM_Tt-ywPEUJS4CRcKOD7QPdhxw/formResponse',STATE='entry.708585586',STATQ='ae-stat-q';
+const statDev=(()=>{try{let v=localStorage.getItem('ae-dev');if(!v){v=Math.random().toString(36).slice(2,10);localStorage.setItem('ae-dev',v)}return v}catch(e){return''}})();
+function statFlush(){try{if(!navigator.onLine)return;const q=JSON.parse(localStorage.getItem(STATQ)||'[]');const rest=[];for(const x of q){let ok=false;try{const b=new URLSearchParams();b.append(STATE,JSON.stringify(x));ok=navigator.sendBeacon?navigator.sendBeacon(STATU,b):(fetch(STATU,{method:'POST',mode:'no-cors',body:b}),true)}catch(e){}if(!ok)rest.push(x)}localStorage.setItem(STATQ,JSON.stringify(rest.slice(-200)))}catch(e){}}
+function stat(ev,o){try{const d=(o&&o.d)||{};const x={ev,t:new Date().toISOString(),app:o?o.type:(ONLY||'tout'),com:(d.commercial||settings.commercial||'').trim(),commune:d.commune||'',fiche:o?o.id:'',prog:o?progress(o):'',dev:statDev};const q=JSON.parse(localStorage.getItem(STATQ)||'[]');q.push(x);localStorage.setItem(STATQ,JSON.stringify(q.slice(-200)))}catch(e){}statFlush()}
+addEventListener('online',statFlush);
 
 /* ============ Utilitaires ============ */
 const $=(s,r=document)=>r.querySelector(s);
@@ -627,12 +633,12 @@ async function home(){
  window.scrollTo(0,0);
 }
 async function reglages(){
- const n=await dialog('Votre nom (pré-rempli dans « Commercial » sur chaque nouvelle fiche)',{input:true,value:settings.commercial,ok:'Suivant'});if(n===null)return;settings.commercial=n.trim();
+ const n=await dialog('Votre nom (pré-rempli dans « Commercial » sur chaque nouvelle fiche). Info : l’appli enregistre son utilisation (nom du commercial, type de fiche, commune, actions) pour améliorer l’outil.',{input:true,value:settings.commercial,ok:'Suivant'});if(n===null)return;settings.commercial=n.trim();
  const m=await dialog('E-mail du technicien / du bureau qui reçoit les fiches',{input:true,value:settings.email||'contact@aquitainenergie.fr',ok:'Enregistrer'});if(m!==null)settings.email=m.trim();
  saveSettings();toast('Réglages enregistrés');
 }
 async function importer(e){const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(!o||!SCHEMAS[o.type]||!o.d)throw 0;o.id=uid();o.updated=Date.now();await dbPut(o);toast('Fiche importée');home()}catch(err){toast('Fichier non reconnu')}}
-async function create(t){const o={id:uid(),type:t,created:Date.now(),updated:Date.now(),d:{commercial:settings.commercial||'',date_visite:today(),...(t==='pv'?{projet:'Autoconsommation avec stockage virtuel (Urban Solar)'}:{})}};await dbPut(o);open(o)}
+async function create(t){const o={id:uid(),type:t,created:Date.now(),updated:Date.now(),d:{commercial:settings.commercial||'',date_visite:today(),...(t==='pv'?{projet:'Autoconsommation avec stockage virtuel (Urban Solar)'}:{})}};await dbPut(o);stat('Fiche créée',o);open(o)}
 
 function renderPick(f,d,ch){
  const sel=h('select',{'aria-label':f.l});let sig='',items=[];
@@ -747,13 +753,13 @@ function renderPhotos(f,d,ch){
   a.length?h('div',{class:'thumbs'},a.map((u,i)=>h('div',{},h('img',{src:u,alt:it}),h('button',{type:'button','aria-label':'Supprimer la photo',onclick:()=>{a.splice(i,1);draw();ch()}},'×')))):null)}));
  draw();return wrap;
 }
-function exportDP(){if(!cur)return;const name=`DP ${cur.d.nom||'client'} ${today()}.json`.replace(/[^\p{L}\p{N} ._-]/gu,'');try{const b=new Blob([JSON.stringify({dp:dpExport(cur),fiche:cur})],{type:'application/json'});const a=h('a',{href:URL.createObjectURL(b),download:name});document.body.append(a);a.click();a.remove();toast('Fichier DP exporté : '+name)}catch(e){toast('Export impossible ici')}}
-function exporter(){if(!cur)return;const name=`Fiche ${SCHEMAS[cur.type].name} ${cur.d.nom||'client'} ${today()}.json`.replace(/[^\p{L}\p{N} ._-]/gu,'');try{const b=new Blob([JSON.stringify(cur)],{type:'application/json'});const a=h('a',{href:URL.createObjectURL(b),download:name});document.body.append(a);a.click();a.remove();toast('Fichier exporté : '+name)}catch(e){toast('Export impossible ici')}}
+function exportDP(){if(!cur)return;stat('Export DP',cur);const name=`DP ${cur.d.nom||'client'} ${today()}.json`.replace(/[^\p{L}\p{N} ._-]/gu,'');try{const b=new Blob([JSON.stringify({dp:dpExport(cur),fiche:cur})],{type:'application/json'});const a=h('a',{href:URL.createObjectURL(b),download:name});document.body.append(a);a.click();a.remove();toast('Fichier DP exporté : '+name)}catch(e){toast('Export impossible ici')}}
+function exporter(){if(!cur)return;stat('Export JSON',cur);const name=`Fiche ${SCHEMAS[cur.type].name} ${cur.d.nom||'client'} ${today()}.json`.replace(/[^\p{L}\p{N} ._-]/gu,'');try{const b=new Blob([JSON.stringify(cur)],{type:'application/json'});const a=h('a',{href:URL.createObjectURL(b),download:name});document.body.append(a);a.click();a.remove();toast('Fichier exporté : '+name)}catch(e){toast('Export impossible ici')}}
 
 /* ============ Aperçu / PDF ============ */
 function valText(f,v){if(f.t==='check')return v.join(' · ');if(f.type==='date')return fdate(v);return v+(f.unit&&v!==''?' '+f.unit:'')}
 function preview(){
- const o=cur,sc=SCHEMAS[o.type],d=o.d;const missing=[];
+ const o=cur,sc=SCHEMAS[o.type],d=o.d;stat('Aperçu ouvert',o);const missing=[];
  const parts=[];
  for(const s of sc.sections){
   if(s.show&&!s.show(d))continue;const rows=[],blocks=[];
@@ -780,8 +786,8 @@ function preview(){
   h('div',{class:'prev'},(()=>{const x=h('div',{html});const pl=x.querySelector('.plogo');if(pl)pl.append(logo('pl'));return x})(),
    h('p',{class:'small noprint'},'Pour envoyer la fiche avec les photos : « Imprimer / PDF » → choisir « Enregistrer en PDF », puis joindre le PDF au mail ou WhatsApp.')),
   h('div',{class:'act'},
-   h('button',{class:'btn pri',onclick:()=>{try{window.print()}catch(e){toast('Impression bloquée ici : ouvrez l’appli depuis son lien.')}}},'Imprimer / PDF'),
-   h('button',{class:'btn',onclick:async()=>{const subj=`${sc.title} — ${d.nom||'client'}${d.devis?' — devis '+d.devis:''}`;if(navigator.share){try{await navigator.share({title:subj,text:resume});return}catch(e){if(e.name==='AbortError')return}}location.href=`mailto:${encodeURIComponent(settings.email||'')}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(resume.slice(0,1800))}`}},'Envoyer le résumé'),
+   h('button',{class:'btn pri',onclick:()=>{stat('PDF / impression',o);try{window.print()}catch(e){toast('Impression bloquée ici : ouvrez l’appli depuis son lien.')}}},'Imprimer / PDF'),
+   h('button',{class:'btn',onclick:async()=>{stat('Résumé envoyé',o);const subj=`${sc.title} — ${d.nom||'client'}${d.devis?' — devis '+d.devis:''}`;if(navigator.share){try{await navigator.share({title:subj,text:resume});return}catch(e){if(e.name==='AbortError')return}}location.href=`mailto:${encodeURIComponent(settings.email||'')}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(resume.slice(0,1800))}`}},'Envoyer le résumé'),
    h('button',{class:'btn',onclick:async()=>{try{await navigator.clipboard.writeText(resume);toast('Résumé copié')}catch(e){toast('Copie impossible')}}},'Copier')));
  window.scrollTo(0,0);
 }
@@ -797,7 +803,7 @@ function textSummary(o){const sc=SCHEMAS[o.type],d=o.d;const L=[`${sc.title.toUp
  return L.join('\n')}
 
 /* ============ Démarrage ============ */
-openDB().then(home);
+openDB().then(home);try{const k='ae-stat-j',j=today();if(localStorage.getItem(k)!==j){localStorage.setItem(k,j);stat('Ouverture de l’appli',null)}else statFlush()}catch(e){}
 }
 </script>
 </body>
