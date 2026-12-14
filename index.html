@@ -268,7 +268,7 @@ function renderLayout(f,d,ch){
     c.over?h('div',{class:'calc warn'},h('b',{},`${c.n} modules ne rentrent pas`),h('div',{},`Maximum ${c.cap} en ${p.sens==='Paysage'?'paysage':'portrait'} sur ce pan (${c.cMax} par rangée). Essayer l’autre sens ou un autre pan.`)):null,
     h('div',{class:'acts wrap'},h('button',{type:'button',class:'btn',onclick:()=>svgToPng(layoutSVG(d,p,names[i]),`Implantation ${names[i]} ${d.nom||''}.png`.trim())},'Télécharger l’image'))))});
   const pd=panDims(d),np=num(d.pan_nb);
-  out.unshift(h('div',{class:'hint'},`Panneau ${fr(pd.L,3)} × ${fr(pd.l,3)} m${pd.def?' (format par défaut : choisir le panneau en section 6)':''} · marges ${fr(num(d.marge_rive)??.3,2)} m aux rives, ${fr(num(d.marge_faitage)??.3,2)} m au faîtage, ${fr(num(d.marge_egout)??.3,2)} m à l’égout.`));
+  out.unshift(h('div',{class:'hint'},`Panneau ${fr(pd.L,3)} × ${fr(pd.l,3)} m${pd.def?' (format par défaut : choisir le panneau en section 6)':''} · marges ${fr(num(d.marge_rive)??.3,2)} m aux rives et ${fr(num(d.marge_faitage)??.3,2)} m au faîtage.`));
   if(any&&np&&tot!==np)out.push(h('div',{class:'calc warn'},h('b',{},`${tot} modules implantés pour ${np} prévus`),h('div',{},'Ajuster le nombre par pan dans le tableau.')));
   if(!any)out.push(h('div',{class:'calc'},'Saisir la longueur à l’égout et la longueur du rampant d’au moins un pan pour dessiner l’implantation.'));
   box.replaceChildren(...out)};
@@ -501,9 +501,6 @@ const PV={type:'pv',name:'PV',title:'Fiche de pose photovoltaïque',color:'#3d8b
   C('charpente','Charpente & état de la toiture',['Traditionnelle','Fermettes','Bon état','À vérifier']),
   C('ombrages','Ombrages',['Aucun','Arbres','Cheminée','Bâtiment voisin','Antenne / velux']),
   C('acces_toit','Accès toiture',['Échelle','Échafaudage','Nacelle','Ligne de vie','Échelle de toit'])]},
- {id:'ombrage',n:'☀',title:'Étude d’ombrage',fields:[
-  INFO('Relever chaque obstacle vu <b>depuis les panneaux</b> : directions de début et de fin (boussole : E = 90°, SE = 135°, S = 180°, SO = 225°, O = 270°) et hauteur angulaire, ou hauteur + distance. Le bouton <b>📱 Viser</b> mesure avec le téléphone. Estimation simplifiée (ciel clair, 40 % de diffus) ; pour l’audit, l’horizon peut être repris dans PVGIS.'),
-  SH('masques','Obstacles')]},
  {id:'elec',n:5,title:'Électricité',fields:[
   R('alim','Alimentation',['Monophasé','Triphasé']),N('abo','Abonnement','kVA',{w:'h k'}),
   R('compteur','Compteur',['Linky','Ancien']),T('compteur_empl','Emplacement compteur'),
@@ -520,7 +517,7 @@ const PV={type:'pv',name:'PV',title:'Fiche de pose photovoltaïque',color:'#3d8b
   C('options','Options',['Borne VE','Routeur ECS','Suivi / monitoring'])]},
  {id:'implant',n:7,title:'Implantation & câblage',fields:[
   TB('pans','Pans de toiture',[{k:'or',l:'Orientation'},{k:'pente',l:'Pente',u:'°',num:1},{k:'egout',l:'Longueur à l’égout',u:'m',num:1},{k:'rampant',l:'Longueur du rampant',u:'m',num:1},{k:'nb',l:'Nb panneaux',num:1},{k:'sens',l:'Sens',o:['Portrait','Paysage']},{k:'pos',l:'Position',o:['Haut (côté faîtage)','Centré','Bas (côté égout)']}],['Pan A','Pan B','Pan C']),
-  N('marge_rive','Marge aux rives','m',{w:'t k',hint:'0,30 par défaut'}),N('marge_faitage','Marge au faîtage','m',{w:'t k',hint:'0,30 par défaut'}),N('marge_egout','Marge à l’égout','m',{w:'t k',hint:'0,30 par défaut'}),
+  N('marge_rive','Marge aux rives','m',{w:'t k',hint:'0,30 par défaut'}),N('marge_faitage','Marge au faîtage','m',{w:'t k',hint:'0,30 par défaut'}),
   LY('calep','Implantation des panneaux'),
   C('cables','Passage des câbles',['Par les combles','Gaine extérieure','Goulotte','Tranchée']),
   N('l_dc','Longueur câble DC','m',{w:'h k'}),N('l_ac','Longueur câble AC','m',{w:'h k'}),
