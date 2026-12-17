@@ -47,7 +47,7 @@ header a{font-weight:600;text-decoration:none}
 <div class="snow" id="snow" aria-hidden="true"></div>
 <header><div class="wrap">
   <img class="hlogo" src="logo.png" alt="Aquitaine Énergie">
-  <a href="tel:+33698886415">06 98 88 64 15</a>
+  <a href="tel:+33769186033">07 69 18 60 33</a>
 </div></header>
 
 <style>
@@ -284,7 +284,7 @@ footer{z-index:1;border-top:1px solid var(--line)}footer p{margin:0 0 8px;font-s
 <footer class="band"><div class="wrap">
   <p class="fr">Avant de vous engager, le service public France Rénov' vous informe gratuitement pour préparer et sécuriser votre projet : <a href="https://france-renov.gouv.fr">www.france-renov.gouv.fr</a></p>
   <p><b>Règlement en bref :</b> jeu gratuit sans obligation d'achat, ouvert aux particuliers majeurs, du 17 décembre 2026 au 15 janvier 2027. Une participation par foyer. Tirage au sort le 18 janvier 2027 ; les gagnants sont prévenus par téléphone ou par e-mail. Remises valables sur un devis signé avec Aquitaine Énergie, non cumulables entre elles et non échangeables contre de l'argent. Ce jeu n'est ni organisé ni parrainé par Facebook.</p>
-  <p>Aquitaine Énergie · EURL au capital de 2 000 € · SIRET 942 425 299 00016 · 22 rue de l'Ancienne Écluse, 33450 Saint-Sulpice-et-Cameyrac · 06 98 88 64 15 · contact@aquitainenergie.fr · <a href="https://www.aquitainenergie.fr">aquitainenergie.fr</a></p>
+  <p>Aquitaine Énergie · EURL au capital de 2 000 € · SIRET 942 425 299 00016 · 22 rue de l'Ancienne Écluse, 33450 Saint-Sulpice-et-Cameyrac · 07 69 18 60 33 · contact@aquitainenergie.fr · <a href="https://www.aquitainenergie.fr">aquitainenergie.fr</a></p>
   <p>Qualification RGE QualiPAC n° QPAC/81476. Aquitaine Énergie est une entreprise privée ; elle n'est pas un service public et n'est pas mandatée par l'État ou l'Anah.</p>
   <p>Sources des barèmes : plafonds de ressources Anah au 1er janvier 2026 (hors Île-de-France), forfaits MaPrimeRénov' Parcours par geste et règles Coup de pouce Chauffage en vigueur au 10 décembre 2026.</p>
 </div></footer>
@@ -295,7 +295,7 @@ footer{z-index:1;border-top:1px solid var(--line)}footer p{margin:0 0 8px;font-s
 // Adresse qui reçoit les participations (ex. un formulaire Formspree, Getform ou celui du site). Vide = la participation s'affiche pour être envoyée par mail.
 const FORM_ENDPOINT = 'https://formspree.io/f/mzegapll';
 const CONTACT_EMAIL = 'contact@aquitainenergie.fr';
-const PHONE = '06 98 88 64 15';
+const PHONE = '07 69 18 60 33';
 // Primes CEE estimées en euros (barème de l'obligé utilisé, ex. Prime énergie EDF). null = « chiffrée à l'étude ».
 const CEE = {
   pacae_fossile:{bleu:null,jaune:null,violet:null,rose:null},
@@ -401,7 +401,7 @@ $('lead').addEventListener('submit',async e=>{
   }
   btn.disabled=false;btn.textContent='Envoyer ma participation';
   box.classList.remove('hide');
-  box.innerHTML='<b>Oups, l\'envoi n\'a pas abouti.</b><p style="margin:6px 0 0">Vérifiez votre connexion et réessayez, ou appelez-nous directement au <a href="tel:+33698886415"><b>'+PHONE+'</b></a> : nous enregistrons votre participation par téléphone.</p>';
+  box.innerHTML='<b>Oups, l\'envoi n\'a pas abouti.</b><p style="margin:6px 0 0">Vérifiez votre connexion et réessayez, ou appelez-nous directement au <a href="tel:+33769186033"><b>'+PHONE+'</b></a> : nous enregistrons votre participation par téléphone.</p>';
 });
 }
 </script>
