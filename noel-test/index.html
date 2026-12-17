@@ -7,6 +7,7 @@
 <meta property="og:title" content="Grand jeu de Noël Aquitaine Énergie">
 <meta property="og:description" content="Faites votre simulation d'aides en 1 minute et tentez de gagner jusqu'à 500 € de remise sur votre installation.">
 <meta property="og:image" content="https://aquitainenergie.github.io/fiches-pose/noel/partage.jpg">
+<script id="fin-du-jeu">/* Après la fin du jeu (15 janvier 2027 au soir), on renvoie vers le simulateur seul */if(Date.now()>=new Date(2027,0,16).getTime())location.replace("../simulateur/");</script>
 <title>Jeu de Noël Aquitaine Énergie</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -86,7 +87,7 @@ header a{font-weight:600;text-decoration:none}
       <h1>Le grand tirage <em>de Noël</em></h1>
       <p class="lead">Faites votre simulation d'aides en une minute et tentez de gagner jusqu'à <b style="color:var(--gold)">500 € de remise</b> sur vos travaux d'énergie.</p>
       <a class="btn" href="#participer">🎁 Je participe</a>
-      <div class="dates"><span>Du 17 décembre au 10 janvier</span><span>Tirage le 12 janvier 2027</span></div>
+      <div class="dates"><span>Du 17 décembre au 15 janvier</span><span>Tirage le 18 janvier 2027</span></div>
     </div>
     <svg class="scene" viewBox="0 0 520 440" role="img" aria-label="Maison avec panneaux solaires sous la neige, sapin décoré et cadeaux">
       <defs>
@@ -282,7 +283,7 @@ footer{z-index:1;border-top:1px solid var(--line)}footer p{margin:0 0 8px;font-s
 </style>
 <footer class="band"><div class="wrap">
   <p class="fr">Avant de vous engager, le service public France Rénov' vous informe gratuitement pour préparer et sécuriser votre projet : <a href="https://france-renov.gouv.fr">www.france-renov.gouv.fr</a></p>
-  <p><b>Règlement en bref :</b> jeu gratuit sans obligation d'achat, ouvert aux particuliers majeurs, du 17 décembre 2026 au 10 janvier 2027. Une participation par foyer. Tirage au sort le 12 janvier 2027 ; les gagnants sont prévenus par téléphone ou par e-mail. Remises valables sur un devis signé avec Aquitaine Énergie, non cumulables entre elles et non échangeables contre de l'argent. Ce jeu n'est ni organisé ni parrainé par Facebook.</p>
+  <p><b>Règlement en bref :</b> jeu gratuit sans obligation d'achat, ouvert aux particuliers majeurs, du 17 décembre 2026 au 15 janvier 2027. Une participation par foyer. Tirage au sort le 18 janvier 2027 ; les gagnants sont prévenus par téléphone ou par e-mail. Remises valables sur un devis signé avec Aquitaine Énergie, non cumulables entre elles et non échangeables contre de l'argent. Ce jeu n'est ni organisé ni parrainé par Facebook.</p>
   <p>Aquitaine Énergie · EURL au capital de 2 000 € · SIRET 942 425 299 00016 · 22 rue de l'Ancienne Écluse, 33450 Saint-Sulpice-et-Cameyrac · 06 98 88 64 15 · contact@aquitainenergie.fr · <a href="https://www.aquitainenergie.fr">aquitainenergie.fr</a></p>
   <p>Qualification RGE QualiPAC n° QPAC/81476. Aquitaine Énergie est une entreprise privée ; elle n'est pas un service public et n'est pas mandatée par l'État ou l'Anah.</p>
   <p>Sources des barèmes : plafonds de ressources Anah au 1er janvier 2026 (hors Île-de-France), forfaits MaPrimeRénov' Parcours par geste et règles Coup de pouce Chauffage en vigueur au 10 décembre 2026.</p>
@@ -394,7 +395,7 @@ $('lead').addEventListener('submit',async e=>{
       const js=await r.json().catch(()=>({}));if(String(js.success)!=='true') throw 0;
       box.scrollIntoView({behavior:'smooth',block:'center'});
       $('lead').classList.add('hide');box.classList.remove('hide');
-      box.innerHTML='<b>🎄 Merci, votre participation est enregistrée !</b><p style="margin:6px 0 0">Tirage le 12 janvier 2027. Un conseiller Aquitaine Énergie vous rappelle rapidement pour votre étude. Vous pouvez aussi nous joindre au '+PHONE+'.</p>';
+      box.innerHTML='<b>🎄 Merci, votre participation est enregistrée !</b><p style="margin:6px 0 0">Tirage le 18 janvier 2027. Un conseiller Aquitaine Énergie vous rappelle rapidement pour votre étude. Vous pouvez aussi nous joindre au '+PHONE+'.</p>';
       return;
     }catch(_){}
   }
