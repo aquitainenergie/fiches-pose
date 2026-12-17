@@ -299,7 +299,7 @@ $('lead').addEventListener('submit',async e=>{
     try{
       const r=await fetch(FORM_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({_subject:'Simulateur – demande de rappel : '+d.nom,_template:'table',_captcha:'false',...d,projets:last.ps.map(p=>NOMS[p]).join(', '),estimation:$('total').textContent,resume:txt})});
       if(!r.ok) throw 0;
-      const js=await r.json().catch(()=>({}));if(String(js.success)!=='true') throw 0;
+      const js=await r.json().catch(()=>({}));if(!(js.ok===true||String(js.success)==='true')) throw 0;
       box.scrollIntoView({behavior:'smooth',block:'center'});
       $('lead').classList.add('hide');box.classList.remove('hide');
       box.innerHTML='<b>Merci, votre demande est bien envoyée.</b><p style="margin:6px 0 0">Un conseiller Aquitaine Énergie vous rappelle rapidement pour votre étude. Vous pouvez aussi nous joindre au '+PHONE+'.</p>';
