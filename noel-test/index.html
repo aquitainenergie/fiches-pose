@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta property="og:title" content="Grand jeu de Noël Aquitaine Énergie">
+<meta property="og:description" content="Faites votre simulation d'aides en 1 minute et tentez de gagner jusqu'à 500 € de remise sur votre installation.">
+<meta property="og:image" content="https://aquitainenergie.github.io/fiches-pose/noel/partage.jpg">
+<title>Jeu de Noël Aquitaine Énergie</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: chaleureux, festif mais sérieux, comme un artisan du coin qui offre un cadeau
+   IDEA: une carte de vœux qui ouvre sur une vraie étude d'aides
+   PICTURE: la maison solaire sous la neige, et les trois cadeaux en or
+   COLOUR+TYPE: vert sapin profond, or, crème ; Fraunces pour les titres, Inter pour le reste
+   LAYOUT: grande bannière, lots, étapes, puis simulateur + formulaire de participation */
+:root{color-scheme:dark;--pine:#0F2E24;--pine2:#153d30;--pine3:#1d4d3d;--gold:#F2C14E;--gold2:#FFE08A;--cream:#FFF8EA;--ink:#0F2E24;--mute:#b9cdc4;--line:#2c5a49;--red:#C8443A}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--pine);color:var(--cream);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.05;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(40px,7vw,84px);font-weight:800}h2{font-size:clamp(28px,4vw,44px);font-weight:800}
+a{color:var(--gold)}a:hover{color:var(--gold2)}
+.band{padding:clamp(32px,6vw,80px) max(5vw,16px);position:relative}.wrap{max-width:1180px;margin:0 auto;position:relative}
+button,input,select,textarea{font:inherit;font-size:16px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:56px;padding:0 30px;border-radius:99px;background:var(--gold);color:var(--ink);font-weight:700;font-size:18px;text-decoration:none;border:0;cursor:pointer;box-shadow:0 8px 24px #0006;transition:transform .15s}
+.btn:hover{color:var(--ink);transform:translateY(-2px);background:var(--gold2)}
+.note{font-size:14px;color:var(--mute)}
+@keyframes fall{from{transform:translateY(-10vh) rotate(0)}to{transform:translateY(110vh) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.snow i{position:absolute;top:-5vh;color:#fff;opacity:.55;animation:fall linear infinite;font-style:normal}
+header{position:relative;z-index:2;padding:14px max(5vw,16px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between}
+.brand{font-weight:700;font-size:20px}.brand b{color:var(--gold)}
+header a{font-weight:600;text-decoration:none}
+</style>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<header><div class="wrap">
+  <img class="hlogo" src="logo.png" alt="Aquitaine Énergie">
+  <a href="tel:+33698886415">06 98 88 64 15</a>
+</div></header>
+
+<style>
+.hero{z-index:1;background:radial-gradient(ellipse at 70% 20%,#1f5a46 0,transparent 60%),linear-gradient(180deg,var(--pine) 0,var(--pine2) 100%);overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.badge{display:inline-block;border:1.5px solid var(--gold);color:var(--gold);border-radius:99px;padding:6px 16px;font-weight:700;letter-spacing:.14em;font-size:14px;margin-bottom:18px}
+.hero h1 em{font-style:normal;color:var(--gold)}
+.hero p.lead{font-size:clamp(18px,2vw,22px);max-width:34ch;color:#e3eee8;margin:0 0 26px}
+.dates{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.dates span{background:var(--pine3);border-radius:10px;padding:8px 14px;font-weight:600;font-size:15px}
+.scene{width:100%;height:auto;filter:drop-shadow(0 20px 40px #0008)}
+.garland{position:absolute;left:0;right:0;top:0;height:40px;z-index:1}
+</style>
+<style>
+.sign{position:relative;width:min(400px,100%);aspect-ratio:420/254;margin:8px 0 26px;transform-origin:50% 0;animation:swing 3s ease-in-out infinite}
+@keyframes swing{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+.rope{position:absolute;top:-30px;width:6px;height:44px;background:repeating-linear-gradient(45deg,#c9a26b 0 4px,#8a6a3e 4px 8px);border-radius:3px}
+.r1{left:17%}.r2{right:17%}
+.board{position:absolute;inset:0;border-radius:18px;background:repeating-linear-gradient(0deg,#9b6a3c 0 2px,#a8743f 2px 60px,#7d5230 60px 63px),#a8743f;box-shadow:0 14px 30px #000a,inset 0 0 0 5px #6b4226,inset 0 0 22px #4a2c16}
+.plaque{position:absolute;left:7%;right:7%;top:9%;bottom:9%;background:#FFF8EA;border-radius:10px;box-shadow:inset 0 0 0 3px #e6d6b4,0 3px 0 #5a371f;display:grid;place-items:center;overflow:hidden}
+.plaque img{width:96%;height:auto;display:block}
+.nail{position:absolute;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff 0,#d9dde0 25%,#8b9297 70%,#50565a 100%);box-shadow:0 2px 2px #0008}
+.n1{left:7px;top:7px}.n2{right:7px;top:7px}.n3{left:7px;bottom:7px}.n4{right:7px;bottom:7px}
+.snowcap{position:absolute;left:-6px;right:-6px;top:-12px;height:24px;background:#fff;border-radius:14px 14px 50% 50%/14px 14px 14px 14px;box-shadow:0 3px 0 #dfe8ec;z-index:2}
+.hlogo{height:44px;width:auto;display:block;background:#FFF8EA;border-radius:8px;padding:3px 8px}
+</style>
+<section class="band hero">
+  <svg class="garland" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 6 Q75 34 150 6 T300 6 T450 6 T600 6 T750 6 T900 6 T1050 6 T1200 6" fill="none" stroke="#2e6b55" stroke-width="3"/>
+    <g id="bulbs"></g>
+  </svg>
+  <div class="wrap">
+    <div>
+      <div class="sign"><div class="rope r1"></div><div class="rope r2"></div><div class="board"><div class="snowcap"></div><i class="nail n1"></i><i class="nail n2"></i><i class="nail n3"></i><i class="nail n4"></i><div class="plaque"><img src="logo.png" alt="Aquitaine Énergie"></div></div></div>
+      <div class="badge">JEU DE NOËL</div>
+      <h1>Le grand tirage <em>de Noël</em></h1>
+      <p class="lead">Faites votre simulation d'aides en une minute et tentez de gagner jusqu'à <b style="color:var(--gold)">500 € de remise</b> sur vos travaux d'énergie.</p>
+      <a class="btn" href="#participer">🎁 Je participe</a>
+      <div class="dates"><span>Du 17 décembre au 10 janvier</span><span>Tirage le 12 janvier 2027</span></div>
+    </div>
+    <svg class="scene" viewBox="0 0 520 440" role="img" aria-label="Maison avec panneaux solaires sous la neige, sapin décoré et cadeaux">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a4a3a"/><stop offset="1" stop-color="#0f2e24"/></linearGradient>
+        <linearGradient id="pv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a4f8f"/><stop offset="1" stop-color="#16305e"/></linearGradient>
+        <radialGradient id="win" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#f2b33a"/></radialGradient>
+      </defs>
+      <rect x="10" y="10" width="500" height="420" rx="40" fill="url(#sky)"/>
+      <circle cx="420" cy="80" r="34" fill="#fff8ea" opacity=".9"/><circle cx="434" cy="70" r="30" fill="#1a4a3a"/>
+      <g fill="#fff" opacity=".8"><circle cx="80" cy="60" r="2"/><circle cx="160" cy="40" r="1.5"/><circle cx="300" cy="55" r="2"/><circle cx="360" cy="130" r="1.5"/><circle cx="60" cy="150" r="1.5"/><circle cx="250" cy="110" r="1.2"/></g>
+      <path d="M10 360 Q130 320 260 350 T510 340 V430 H10Z" fill="#eef5f1"/>
+      <rect x="120" y="230" width="230" height="140" fill="#f3e6cf"/>
+      <path d="M100 240 L235 140 L370 240Z" fill="#7a3b2e"/>
+      <path d="M150 220 L235 157 L300 205 L300 220Z" fill="url(#pv)" stroke="#9cb6e0" stroke-width="1.5"/>
+      <g stroke="#9cb6e0" stroke-width="1" opacity=".8"><line x1="192" y1="189" x2="200" y2="220"/><line x1="235" y1="157" x2="250" y2="220"/><line x1="268" y1="181" x2="276" y2="220"/><line x1="175" y1="202" x2="300" y2="202"/></g>
+      <path d="M96 242 Q235 128 374 242 L366 236 Q235 136 104 236Z" fill="#fff"/>
+      <rect x="215" y="295" width="42" height="75" rx="4" fill="#7a3b2e"/><circle cx="249" cy="334" r="3" fill="var(--gold)"/>
+      <rect x="145" y="262" width="46" height="40" rx="3" fill="url(#win)"/><rect x="282" y="262" width="46" height="40" rx="3" fill="url(#win)"/>
+      <g stroke="#7a3b2e" stroke-width="3"><line x1="168" y1="262" x2="168" y2="302"/><line x1="145" y1="282" x2="191" y2="282"/><line x1="305" y1="262" x2="305" y2="302"/><line x1="282" y1="282" x2="328" y2="282"/></g>
+      <path d="M210 260 q26 -14 52 0" fill="none" stroke="#2e6b55" stroke-width="7" stroke-linecap="round"/><circle cx="236" cy="262" r="5" fill="var(--red)"/>
+      <rect x="362" y="320" width="44" height="34" rx="4" fill="#e8eef0" stroke="#b8c6cc"/><circle cx="378" cy="337" r="11" fill="none" stroke="#8aa0a8" stroke-width="2.5"/><g stroke="#8aa0a8" stroke-width="2"><line x1="370" y1="337" x2="386" y2="337"/><line x1="378" y1="329" x2="378" y2="345"/></g>
+      <path d="M362 320 q22 -8 44 0" fill="#fff"/>
+      <g transform="translate(445 250)">
+        <rect x="-6" y="105" width="12" height="18" fill="#6b4226"/>
+        <path d="M0 0 L36 55 H18 L46 105 H-46 L-18 55 H-36Z" fill="#1f6b4c"/>
+        <path d="M-30 52 q30 14 60 0 M-40 100 q40 16 80 0" fill="none" stroke="var(--gold)" stroke-width="2.5"/>
+        <g><circle cx="-12" cy="40" r="4" fill="var(--red)"/><circle cx="14" cy="70" r="4" fill="var(--gold)"/><circle cx="-22" cy="88" r="4" fill="#fff"/><circle cx="26" cy="96" r="4" fill="var(--red)"/></g>
+        <path d="M0 -14 l4 9 10 1 -8 6 3 10 -9 -5 -9 5 3 -10 -8 -6 10 -1z" fill="var(--gold)"/>
+      </g>
+      <g transform="translate(55 330)">
+        <rect x="0" y="12" width="42" height="34" rx="3" fill="var(--red)"/><rect x="18" y="12" width="6" height="34" fill="var(--gold)"/><rect x="-3" y="6" width="48" height="10" rx="2" fill="#a8352d"/><path d="M21 6 q-14 -14 -18 -2 M21 6 q14 -14 18 -2" fill="none" stroke="var(--gold)" stroke-width="3"/>
+        <rect x="50" y="24" width="30" height="22" rx="3" fill="var(--gold)"/><rect x="62" y="24" width="5" height="22" fill="var(--red)"/>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<style>
+.prizes{z-index:1;background:var(--pine2)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:28px}
+@media(max-width:860px){.cards{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--pine);border:1.5px solid var(--line);border-radius:22px;padding:26px;display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--cream);transition:transform .15s,border-color .15s}
+a.card:hover{transform:translateY(-4px);border-color:var(--gold);color:var(--cream)}
+.card.first{border-color:var(--gold);background:linear-gradient(160deg,#21543f,var(--pine))}
+.card svg{width:64px;height:64px;margin-bottom:8px}
+.rank{font-weight:700;letter-spacing:.14em;font-size:13px;color:var(--gold)}
+.amount{font-family:Fraunces,serif;font-size:clamp(40px,5vw,54px);font-weight:800;color:var(--gold);line-height:1}
+.card .more{margin-top:auto;padding-top:12px;font-weight:600;color:var(--gold)}
+</style>
+<section class="band prizes"><div class="wrap">
+  <h2>Trois cadeaux à gagner</h2>
+  <p class="note" style="font-size:16px;max-width:60ch">Un seul formulaire suffit pour participer aux trois tirages. Cliquez sur un lot pour faire votre simulation.</p>
+  <div class="cards">
+    <a class="card first" href="#participer" data-projet="pv">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="48" cy="14" r="8" fill="#F2C14E"/><path d="M6 50 L18 26 H54 L44 50Z" fill="#2a4f8f" stroke="#9cb6e0" stroke-width="2"/><path d="M12 38 H49 M28 26 L22 50 M41 26 L34 50" stroke="#9cb6e0" stroke-width="1.5"/></svg>
+      <span class="rank">1ER PRIX</span><span class="amount">500 €</span><span>de remise sur une installation photovoltaïque ou une pompe à chaleur air/eau</span><span class="more">Faire ma simulation →</span></a>
+    <a class="card" href="#participer" data-projet="pacae">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="14" width="52" height="38" rx="6" fill="#e8eef0"/><circle cx="26" cy="33" r="13" fill="none" stroke="#8aa0a8" stroke-width="3"/><path d="M26 22 v22 M15 33 h22" stroke="#8aa0a8" stroke-width="2.5"/><rect x="44" y="22" width="8" height="22" rx="2" fill="#b8c6cc"/><path d="M50 6 l2 4 4 .5 -3 3 1 4 -4 -2 -4 2 1 -4 -3 -3 4 -.5z" fill="#F2C14E"/></svg>
+      <span class="rank">2E PRIX</span><span class="amount">300 €</span><span>de remise sur une installation photovoltaïque ou une pompe à chaleur air/eau</span><span class="more">Faire ma simulation →</span></a>
+    <a class="card" href="#participer">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="8" width="40" height="50" rx="5" fill="#FFF8EA"/><rect x="24" y="4" width="16" height="9" rx="3" fill="#F2C14E"/><path d="M20 26 l4 4 8 -8 M20 40 l4 4 8 -8" stroke="#1f6b4c" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M36 28 h10 M36 42 h10" stroke="#8aa0a8" stroke-width="3" stroke-linecap="round"/></svg>
+      <span class="rank">3E PRIX</span><span class="amount" style="font-size:clamp(26px,3vw,32px)">Étude offerte</span><span>et bilan énergétique complet de votre maison</span><span class="more">Faire ma simulation →</span></a>
+  </div>
+</div></section>
+
+<style>
+.steps{z-index:1}
+.st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:24px;counter-reset:s}
+@media(max-width:860px){.st{grid-template-columns:minmax(0,1fr)}}
+.st div{border-top:2px solid var(--gold);padding-top:14px}
+.st div::before{counter-increment:s;content:counter(s);font-family:Fraunces,serif;font-size:44px;font-weight:800;color:var(--gold);display:block;line-height:1;margin-bottom:6px}
+.st b{display:block;font-size:19px;margin-bottom:4px}
+</style>
+<section class="band steps"><div class="wrap">
+  <h2>Comment participer</h2>
+  <div class="st">
+    <div><b>Choisissez votre projet</b>Panneaux solaires, pompe à chaleur, clim, ballon ou borne, juste en dessous.</div>
+    <div><b>Voyez vos aides</b>Le montant estimé de MaPrimeRénov' et des primes s'affiche tout de suite.</div>
+    <div><b>Validez votre participation</b>Laissez vos coordonnées : vous êtes inscrit au tirage et un conseiller vous rappelle pour une étude gratuite.</div>
+  </div>
+</div></section>
+
+<style>
+.simband{z-index:1;background:var(--cream);color:var(--ink)}
+.simband .note{color:#4d6158}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start;margin-top:24px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+fieldset{border:0;margin:0 0 26px;padding:0}
+legend{font-weight:700;font-size:19px;margin-bottom:10px;display:flex;gap:10px;align-items:center}
+legend em{font-style:normal;display:inline grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--pine);color:var(--gold);font-size:15px}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.chip{position:relative}.chip input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.chip span{display:block;min-height:52px;border:1.5px solid #d8cfba;border-radius:12px;padding:12px 14px;line-height:1.25;background:#fff;cursor:pointer}
+.chip span small{display:block;margin-top:2px;color:#4d6158;font-size:14px}
+.chip input:checked+span{border-color:var(--pine);background:#eef5f1;box-shadow:inset 0 0 0 1px var(--pine)}
+.chip input:focus-visible+span{outline:3px solid var(--pine);outline-offset:2px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+label.f{display:block;font-weight:600;font-size:15px}
+label.f input,label.f select,label.f textarea{display:block;width:100%;margin-top:5px;min-height:46px;padding:10px 12px;border:1.5px solid #d8cfba;border-radius:10px;background:#fff;color:var(--ink)}
+label.f small{font-weight:400}
+.hide{display:none!important}
+.res{position:sticky;top:16px;background:var(--pine);color:var(--cream);border-radius:22px;padding:clamp(20px,3vw,30px)}
+@media(max-width:860px){.res{position:static}}
+.res .note{color:var(--mute)}
+.big{font-family:Fraunces,serif;font-size:clamp(44px,7vw,66px);font-weight:800;line-height:1;color:var(--gold);white-space:nowrap}
+.prof{display:inline-flex;gap:8px;align-items:center;font-weight:600;margin:10px 0 16px}.dot{width:14px;height:14px;border-radius:50%}
+.lines{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.lines li{padding:12px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}
+.lines li b{font-weight:600}.lines li .v{font-weight:800;white-space:nowrap;text-align:right;color:var(--gold)}.lines li small{grid-column:1/-1;color:var(--mute);font-size:14px}
+.res .btn{width:100%;justify-content:center;margin-top:18px}
+.empty{color:var(--mute)}
+</style>
+<section class="band simband" id="participer"><div class="wrap">
+  <h2>Votre simulation d'aides</h2>
+  <p class="note" style="font-size:16px;max-width:62ch">Répondez à quelques questions : vous voyez tout de suite ce à quoi vous pouvez prétendre. Votre participation au jeu est validée à l'étape suivante.</p>
+  <div class="grid">
+  <form id="sim" autocomplete="off">
+    <fieldset><legend><em>1</em>Votre projet</legend>
+      <div class="chips">
+        <label class="chip"><input type="checkbox" name="p" value="pv"><span>Panneaux photovoltaïques<small>autoconsommation</small></span></label>
+        <label class="chip"><input type="checkbox" name="p" value="pacae"><span>Pompe à chaleur air/eau<small>chauffage central, radiateurs, plancher</small></span></label>
+        <label class="chip"><input type="checkbox" name="p" value="pacaa"><span>Climatisation réversible<small>pompe à chaleur air/air</small></span></label>
+        <label class="chip"><input type="checkbox" name="p" value="ballon"><span>Ballon thermodynamique<small>eau chaude</small></span></label>
+        <label class="chip"><input type="checkbox" name="p" value="borne"><span>Borne de recharge<small>véhicule électrique</small></span></label>
+      </div>
+    </fieldset>
+    <fieldset id="fsChauf" class="hide"><legend><em>·</em>Votre chauffage actuel</legend>
+      <div class="chips">
+        <label class="chip"><input type="radio" name="chauf" value="fioul" checked><span>Chaudière fioul</span></label>
+        <label class="chip"><input type="radio" name="chauf" value="gaz"><span>Chaudière gaz</span></label>
+        <label class="chip"><input type="radio" name="chauf" value="autre"><span>Électrique ou autre</span></label>
+      </div>
+    </fieldset>
+    <fieldset><legend><em>2</em>Votre logement</legend>
+      <div class="row">
+        <label class="f">Vous êtes<select id="statut"><option value="po">Propriétaire occupant</option><option value="pb">Propriétaire bailleur</option><option value="loc">Locataire</option></select></label>
+        <label class="f">Construit il y a<select id="age"><option value="15">Plus de 15 ans</option><option value="2">Entre 2 et 15 ans</option><option value="0">Moins de 2 ans</option></select></label>
+        <label class="f">Code postal<input id="cp" inputmode="numeric" maxlength="5" placeholder="16440"></label>
+      </div>
+    </fieldset>
+    <fieldset><legend><em>3</em>Votre foyer</legend>
+      <div class="row">
+        <label class="f">Personnes dans le foyer<select id="nb"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
+        <label class="f">Revenu fiscal de référence<input id="rfr" inputmode="numeric" placeholder="ex. 32 000"><small class="note">Ligne « revenu fiscal de référence » de votre dernier avis d'impôt (tous les avis du foyer additionnés).</small></label>
+      </div>
+    </fieldset>
+  </form>
+  <aside class="res" aria-live="polite">
+    <div class="note">Estimation de vos aides</div>
+    <div class="big" id="total">—</div>
+    <div class="prof" id="prof"></div>
+    <ul class="lines" id="lines"><li class="empty">Choisissez au moins un projet pour voir vos aides.</li></ul>
+    <a class="btn" href="#valider">🎁 Valider ma participation</a>
+    <p class="note" style="margin:12px 0 0">Estimation indicative, établie selon les règles connues au 10 décembre 2026 et sous réserve d'éligibilité. Le montant définitif est confirmé par l'étude et par les organismes qui versent les aides.</p>
+  </aside>
+  </div>
+</div></section>
+
+<style>
+.lead{z-index:1;background:var(--pine2)}
+.lead form{max-width:720px;display:grid;gap:14px;margin-top:20px}
+.lead label.f input,.lead label.f select,.lead label.f textarea{border-color:var(--line);background:var(--pine);color:var(--cream)}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:15px}.consent input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--gold)}
+.msg{border-radius:16px;padding:18px;background:var(--pine);border:1.5px solid var(--gold);max-width:720px;margin-top:20px}
+.msg pre{white-space:pre-wrap;font:14px/1.45 ui-monospace,monospace;margin:10px 0;color:var(--mute)}
+.err{color:#ff9a8f;font-weight:600}
+</style>
+<section class="band lead" id="valider"><div class="wrap">
+  <h2>Validez votre participation</h2>
+  <p class="note" style="font-size:16px;max-width:62ch">Vos coordonnées servent au tirage au sort et à votre étude gratuite. Un conseiller Aquitaine Énergie vous rappelle pour vérifier votre éligibilité et chiffrer précisément vos aides.</p>
+  <form id="lead" novalidate>
+    <div class="row">
+      <label class="f">Prénom et nom *<input id="nom" required autocomplete="name"></label>
+      <label class="f">Téléphone *<input id="tel" type="tel" required autocomplete="tel" placeholder="06 00 00 00 00"></label>
+    </div>
+    <div class="row">
+      <label class="f">E-mail<input id="mail" type="email" autocomplete="email"></label>
+      <label class="f">Commune<input id="ville" autocomplete="address-level2"></label>
+    </div>
+    <label class="f">Meilleur moment pour vous rappeler<select id="creneau"><option>Peu importe</option><option>Matin (9 h – 12 h)</option><option>Après-midi (14 h – 18 h)</option><option>En fin de journée (après 18 h)</option></select></label>
+    <label class="f">Un mot sur votre projet (facultatif)<textarea id="msg" rows="3"></textarea></label>
+    <label class="consent"><input type="checkbox" id="jeu"><span>Je participe au grand tirage de Noël d'Aquitaine Énergie et j'accepte son règlement. *</span></label>
+    <label class="consent"><input type="checkbox" id="ok"><span>J'accepte qu'Aquitaine Énergie utilise ces informations pour le tirage et pour me recontacter au sujet de mon projet. Elles ne sont ni vendues ni transmises à des tiers, et je peux demander leur suppression à contact@aquitainenergie.fr. *</span></label>
+    <div id="formErr" class="err" role="alert"></div>
+    <button class="btn" type="submit" style="justify-self:start">Envoyer ma participation</button>
+  </form>
+  <div id="done" class="msg hide" role="status"></div>
+</div></section>
+
+<style>
+footer{z-index:1;border-top:1px solid var(--line)}footer p{margin:0 0 8px;font-size:14px;color:var(--mute);max-width:90ch}
+.fr{border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 18px;max-width:760px;color:var(--cream)!important;font-size:15px!important}
+</style>
+<footer class="band"><div class="wrap">
+  <p class="fr">Avant de vous engager, le service public France Rénov' vous informe gratuitement pour préparer et sécuriser votre projet : <a href="https://france-renov.gouv.fr">www.france-renov.gouv.fr</a></p>
+  <p><b>Règlement en bref :</b> jeu gratuit sans obligation d'achat, ouvert aux particuliers majeurs, du 17 décembre 2026 au 10 janvier 2027. Une participation par foyer. Tirage au sort le 12 janvier 2027 ; les gagnants sont prévenus par téléphone ou par e-mail. Remises valables sur un devis signé avec Aquitaine Énergie, non cumulables entre elles et non échangeables contre de l'argent. Ce jeu n'est ni organisé ni parrainé par Facebook.</p>
+  <p>Aquitaine Énergie · EURL au capital de 2 000 € · SIRET 942 425 299 00016 · 22 rue de l'Ancienne Écluse, 33450 Saint-Sulpice-et-Cameyrac · 06 98 88 64 15 · contact@aquitainenergie.fr · <a href="https://www.aquitainenergie.fr">aquitainenergie.fr</a></p>
+  <p>Qualification RGE QualiPAC n° QPAC/81476. Aquitaine Énergie est une entreprise privée ; elle n'est pas un service public et n'est pas mandatée par l'État ou l'Anah.</p>
+  <p>Sources des barèmes : plafonds de ressources Anah au 1er janvier 2026 (hors Île-de-France), forfaits MaPrimeRénov' Parcours par geste et règles Coup de pouce Chauffage en vigueur au 10 décembre 2026.</p>
+</div></footer>
+
+<script>
+{
+/* ===== RÉGLAGES À COMPLÉTER PAR AQUITAINE ÉNERGIE ===== */
+// Adresse qui reçoit les participations (ex. un formulaire Formspree, Getform ou celui du site). Vide = la participation s'affiche pour être envoyée par mail.
+const FORM_ENDPOINT = 'https://formsubmit.co/ajax/contact.aquitainenergie@gmail.com';
+const CONTACT_EMAIL = 'contact@aquitainenergie.fr';
+const PHONE = '06 98 88 64 15';
+// Primes CEE estimées en euros (barème de l'obligé utilisé, ex. Prime énergie EDF). null = « chiffrée à l'étude ».
+const CEE = {
+  pacae_fossile:{bleu:null,jaune:null,violet:null,rose:null},
+  pacae_autre:{bleu:null,jaune:null,violet:null,rose:null},
+  pacaa:{bleu:null,jaune:null,violet:null,rose:null},
+  ballon:{bleu:null,jaune:null,violet:null,rose:null}
+};
+/* ======================================================= */
+
+// flocons et guirlande
+const sn=document.getElementById('snow');
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  for(let i=0;i<28;i++){const f=document.createElement('i');f.textContent=i%3?'•':'❄';f.style.left=Math.random()*100+'%';f.style.fontSize=(8+Math.random()*14)+'px';f.style.animationDuration=(9+Math.random()*12)+'s';f.style.animationDelay=(-Math.random()*20)+'s';sn.appendChild(f);}
+}
+const bulbs=document.getElementById('bulbs'),cols=['#F2C14E','#C8443A','#fff8ea','#4fae7f'];
+for(let k=0;k<24;k++){const x=25+k*48.5,y=6+28*Math.abs(Math.sin(Math.PI*x/150));bulbs.insertAdjacentHTML('beforeend',`<circle cx="${x}" cy="${y+6}" r="6" fill="${cols[k%4]}"/>`);}
+
+const PLAF=[[17363,22259,31185],[25393,32553,45842],[30540,39148,55196],[35676,45735,64550],[40835,52348,73907]];
+const SUPP=[5151,6598,9357];
+const PROF={bleu:{n:'Revenus très modestes',c:'#4f8fe8',mpr:5000},jaune:{n:'Revenus modestes',c:'#e0b000',mpr:4000},violet:{n:'Revenus intermédiaires',c:'#a77be0',mpr:3000},rose:{n:'Revenus supérieurs',c:'#e46fa0',mpr:0}};
+const $=id=>document.getElementById(id);
+const eur=n=>n.toLocaleString('fr-FR')+' €';
+const num=v=>parseInt(String(v).replace(/\D/g,''),10);
+let last={};
+function profil(nb,rfr){if(!(rfr>=0))return null;const p=nb<=5?PLAF[nb-1]:PLAF[4].map((x,i)=>x+SUPP[i]*(nb-5));return rfr<=p[0]?'bleu':rfr<=p[1]?'jaune':rfr<=p[2]?'violet':'rose';}
+function cee(key,pr){const v=CEE[key]&&CEE[key][pr];return typeof v==='number'?v:null}
+function calc(){
+  const ps=[...document.querySelectorAll('input[name=p]:checked')].map(i=>i.value);
+  $('fsChauf').classList.toggle('hide',!ps.includes('pacae'));
+  const chauf=(document.querySelector('input[name=chauf]:checked')||{}).value;
+  const statut=$('statut').value, age=+$('age').value, nb=+$('nb').value, rfr=num($('rfr').value);
+  const pr=profil(nb,rfr);
+  $('prof').innerHTML=pr?`<span class="dot" style="background:${PROF[pr].c}"></span>${PROF[pr].n}`:'<span class="note">Indiquez votre revenu fiscal pour affiner</span>';
+  const L=[]; let tot=0, plus=false; const add=(t,v,s)=>L.push({t,v,s});
+  if(age===0) add('Logement de moins de 2 ans','—','Les primes CEE et MaPrimeRénov\' concernent les logements achevés depuis plus de 2 ans. Nous étudions tout de même votre projet.');
+  for(const p of ps){
+    if(p==='pacae'){
+      const mprOk=statut!=='loc'&&age>=15&&pr&&PROF[pr].mpr>0;
+      if(mprOk){tot+=PROF[pr].mpr;add('MaPrimeRénov\' pompe à chaleur air/eau',eur(PROF[pr].mpr),'Forfait par geste, dans la limite de 12 000 € de dépense, pour une pompe à chaleur agréée posée par une entreprise RGE.');}
+      else if(statut!=='loc'&&age>=15&&!pr){add('MaPrimeRénov\' pompe à chaleur air/eau','3 000 à 5 000 €','Selon vos revenus : indiquez votre revenu fiscal pour le montant exact.');plus=true;}
+      else add('MaPrimeRénov\' pompe à chaleur air/eau','Non éligible',statut==='loc'?'Réservée aux propriétaires.':age<15?'Réservée aux logements de plus de 15 ans.':'Réservée aux revenus très modestes à intermédiaires.');
+      if(age>=2){const k=chauf==='autre'?'pacae_autre':'pacae_fossile', v=pr?cee(k,pr):null;
+        if(v){tot+=v;add(chauf==='autre'?'Prime CEE pompe à chaleur':'Prime Coup de pouce Chauffage',eur(v),'Prime des certificats d\'économies d\'énergie, déduite de votre facture.');}
+        else{plus=true;add(chauf==='autre'?'Prime CEE pompe à chaleur':'Prime Coup de pouce Chauffage','En plus',chauf==='autre'?'Prime énergie cumulable, chiffrée lors de l\'étude selon la surface et la performance de l\'appareil.':'Remplacement d\'une chaudière '+chauf+' : prime bonifiée, cumulable avec MaPrimeRénov\', chiffrée lors de l\'étude.');}}
+    }
+    if(p==='pacaa'){
+      const v=pr&&age>=2?cee('pacaa',pr):null;
+      if(v){tot+=v;add('Prime CEE climatisation réversible',eur(v),'Prime énergie déduite de votre facture.');}
+      else if(age>=2){plus=true;add('Prime CEE climatisation réversible','En plus','Prime énergie possible selon l\'appareil et la surface chauffée, chiffrée lors de l\'étude.');}
+      add('TVA réduite à 5,5 %','Selon modèle','Pour les modèles éligibles posés dans un logement de plus de 2 ans. MaPrimeRénov\' par geste ne finance pas la climatisation.');
+    }
+    if(p==='ballon'){
+      const v=pr&&age>=2?cee('ballon',pr):null;
+      if(v){tot+=v;add('Prime CEE ballon thermodynamique',eur(v),'Prime énergie déduite de votre facture.');}
+      else if(age>=2){plus=true;add('Prime CEE ballon thermodynamique','En plus','Prime énergie chiffrée lors de l\'étude. MaPrimeRénov\' ne finance plus le ballon thermodynamique depuis le 1er septembre 2026.');}
+    }
+    if(p==='pv'){plus=true;add('Panneaux photovoltaïques','À l\'étude','Aides à l\'autoconsommation et revente du surplus selon la puissance installée, calculées avec votre production et votre consommation.');}
+    if(p==='borne'){plus=true;add('Borne de recharge','À l\'étude','Aides éventuelles vérifiées selon votre situation au moment du projet.');}
+  }
+  if(ps.some(p=>p!=='borne')&&statut!=='loc'&&age>=2) add('Éco-prêt à taux zéro','Possible','Pour financer le reste à charge sans intérêts, sous conditions, auprès de votre banque.');
+  $('lines').innerHTML=L.length?L.map(l=>`<li><b>${l.t}</b><span class="v">${l.v}</span><small>${l.s}</small></li>`).join(''):'<li class="empty">Choisissez au moins un projet pour voir vos aides.</li>';
+  $('total').textContent=!ps.length?'—':tot?(eur(tot)+(plus?' +':'')):plus?'À l\'étude':'—';
+  last={ps,chauf,statut,age,nb,rfr,pr,tot,plus,L};
+}
+$('sim').addEventListener('input',calc);$('sim').addEventListener('change',calc);
+// un clic sur un lot coche le projet correspondant
+document.querySelectorAll('.card[data-projet]').forEach(c=>c.addEventListener('click',()=>{const i=document.querySelector(`input[name=p][value=${c.dataset.projet}]`);if(i&&!i.checked){i.checked=true;calc();}}));
+calc();
+
+const NOMS={pacae:'PAC air/eau',pacaa:'Climatisation réversible',ballon:'Ballon thermodynamique',pv:'Photovoltaïque',borne:'Borne de recharge'};
+const STAT={po:'Propriétaire occupant',pb:'Propriétaire bailleur',loc:'Locataire'};
+function resume(d){
+  return ['Participation – jeu de Noël + simulateur d\'aides',
+  'Nom : '+d.nom,'Téléphone : '+d.tel,'E-mail : '+(d.mail||'—'),'Commune : '+(d.ville||'—')+' ('+(d.cp||'—')+')','Rappel : '+d.creneau,
+  'Projet : '+(last.ps.map(p=>NOMS[p]).join(', ')||'—')+(last.ps.includes('pacae')?' (chauffage actuel : '+last.chauf+')':''),
+  'Statut : '+STAT[last.statut]+' · logement '+(last.age===15?'> 15 ans':last.age===2?'2 à 15 ans':'< 2 ans'),
+  'Foyer : '+last.nb+' pers. · RFR : '+(last.rfr>=0?eur(last.rfr):'non indiqué')+' · profil : '+(last.pr?PROF[last.pr].n:'—'),
+  'Estimation affichée : '+$('total').textContent,
+  'Message : '+(d.msg||'—')].join('\n');
+}
+$('lead').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const d={nom:$('nom').value.trim(),tel:$('tel').value.trim(),mail:$('mail').value.trim(),ville:$('ville').value.trim(),cp:$('cp').value.trim(),creneau:$('creneau').value,msg:$('msg').value.trim()};
+  const er=[];
+  if(!d.nom) er.push('votre nom');
+  if(String(num(d.tel)).length<9) er.push('un numéro de téléphone valide');
+  if(!$('jeu').checked) er.push('votre accord au règlement du jeu');
+  if(!$('ok').checked) er.push('votre accord pour être recontacté');
+  if(!last.ps.length) er.push('au moins un projet (dans la simulation)');
+  if(er.length){$('formErr').textContent='Il manque '+er.join(', ')+'.';return;}
+  $('formErr').textContent='';
+  const txt=resume(d), box=$('done'), btn=e.target.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Envoi en cours…';
+  if(FORM_ENDPOINT){
+    try{
+      const r=await fetch(FORM_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({_subject:'Jeu de Noël – nouvelle participation : '+d.nom,_template:'table',_captcha:'false',...d,jeu:'Noël 2026',projets:last.ps.map(p=>NOMS[p]).join(', '),estimation:$('total').textContent,resume:txt})});
+      if(!r.ok) throw 0;
+      const js=await r.json().catch(()=>({}));if(String(js.success)!=='true') throw 0;
+      box.scrollIntoView({behavior:'smooth',block:'center'});
+      $('lead').classList.add('hide');box.classList.remove('hide');
+      box.innerHTML='<b>🎄 Merci, votre participation est enregistrée !</b><p style="margin:6px 0 0">Tirage le 12 janvier 2027. Un conseiller Aquitaine Énergie vous rappelle rapidement pour votre étude. Vous pouvez aussi nous joindre au '+PHONE+'.</p>';
+      return;
+    }catch(_){}
+  }
+  btn.disabled=false;btn.textContent='Envoyer ma participation';
+  box.classList.remove('hide');
+  box.innerHTML='<b>Oups, l\'envoi n\'a pas abouti.</b><p style="margin:6px 0 0">Vérifiez votre connexion et réessayez, ou appelez-nous directement au <a href="tel:+33698886415"><b>'+PHONE+'</b></a> : nous enregistrons votre participation par téléphone.</p>';
+});
+}
+</script>
+</body>
+</html>
