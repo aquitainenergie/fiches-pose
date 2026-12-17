@@ -390,7 +390,7 @@ $('lead').addEventListener('submit',async e=>{
   const txt=resume(d), box=$('done'), btn=e.target.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Envoi en cours…';
   if(FORM_ENDPOINT){
     try{
-      const r=await fetch(FORM_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({_subject:'Jeu de Noël – nouvelle participation : '+d.nom,_template:'table',_captcha:'false',...d,jeu:'Noël 2026',projets:last.ps.map(p=>NOMS[p]).join(', '),estimation:$('total').textContent,resume:txt})});
+      const r=await fetch(FORM_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({_subject:'Jeu de Noël – nouvelle participation : '+d.nom,_template:'table',_captcha:'false',...d,email:d.mail||undefined,jeu:'Noël 2026',projets:last.ps.map(p=>NOMS[p]).join(', '),estimation:$('total').textContent,resume:txt})});
       if(!r.ok) throw 0;
       const js=await r.json().catch(()=>({}));if(!(js.ok===true||String(js.success)==='true')) throw 0;
       box.scrollIntoView({behavior:'smooth',block:'center'});
