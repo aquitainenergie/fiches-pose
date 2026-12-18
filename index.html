@@ -879,14 +879,14 @@ async function sendFiche(o,manual){
   if(!navigator.onLine)throw new Error('Pas de réseau');
   const pdf=await makePdf(o);const b64=pdf.output('datauristring').split(',')[1];
   const j=await api({action:'fiche',key:FICHE_KEY,type:SCHEMAS[o.type].title,client:d.nom||'Client sans nom',commune:d.commune||'',devis:d.devis||'',commercial:d.commercial||settings.commercial||'',nom:pdfName(o),resume:textSummary(o),pdf:b64,json:JSON.stringify(o)});
-  d.envoi={ok:true,date:Date.now(),url:j.url||''};stat('Fiche envoyée',o);toast('✓ Fiche envoyée au bureau');
+  d.envoi={ok:true,date:Date.now(),url:j.url||'',reonic:j.reonic||''};stat('Fiche envoyée',o);toast('✓ Fiche envoyée au bureau');
  }catch(e){
   d.envoi={ok:false,date:Date.now(),err:navigator.onLine?'Échec : '+(e.message||e)+' — nouvel essai automatique.':'Pas de réseau : la fiche partira dès le retour du réseau.'};
   toast(navigator.onLine?'Envoi impossible pour l’instant, nouvel essai automatique':'Pas de réseau : la fiche partira au retour du réseau');
  }finally{sending.delete(o.id);o.updated=Date.now();await dbPut(o);const st=$('#sendst');if(st&&cur&&cur.id===o.id)st.replaceWith(sendStatus(o))}
 }
 function sendStatus(o){const e=o.d.envoi;const dt=e&&new Date(e.date).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
- return h('div',{id:'sendst',class:'sendst noprint'+(e&&!e.ok?' ko':'')},!e?`La fiche n’a pas encore été envoyée. « Envoyer la fiche » l’envoie en PDF (avec photos) à ${DEST}.`:e.ok?`✓ Envoyée le ${dt} à ${DEST}.`:`⚠ ${e.err}`)}
+ return h('div',{id:'sendst',class:'sendst noprint'+(e&&!e.ok?' ko':'')},!e?`La fiche n’a pas encore été envoyée. « Envoyer la fiche » l’envoie en PDF (avec photos) à ${DEST}.`:e.ok?`✓ Envoyée le ${dt} à ${DEST}.${e.reonic?' '+e.reonic:''}`:`⚠ ${e.err}`)}
 async function retryPending(){if(!navigator.onLine)return;for(const x of await dbAll()){const o=cur&&cur.id===x.id?cur:x;if(o.d.envoi&&!o.d.envoi.ok)await sendFiche(o)}}
 addEventListener('online',retryPending);setInterval(retryPending,5*60*1000);setTimeout(retryPending,3000);
 async function downloadPdf(o,share){toast('Préparation du PDF…');try{const pdf=await makePdf(o);const name=pdfName(o);
